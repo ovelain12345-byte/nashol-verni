@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказ оформлен — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="order-success" data-auth-required="1">
+<header class="public-header"><a class="logo " href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a></header>
+<main class="flow-main" data-order-success>
+  <div class="container-app">
+    <div class="flow-head">
+      <a class="flow-head__back" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад</a>
+      <h1>Заказ оформлен</h1>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-col">
+        <section class="pay-card success-card" data-reveal>
+          <div class="success-head">
+            <span class="success-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+            <div>
+              <div class="success-head__title">Оплата прошла успешно</div>
+              <div class="success-head__sub">Заказ № <span data-success-number>000124</span> · подтверждение отправлено на <span data-success-email>user@example.com</span></div>
+            </div>
+          </div>
+          <div class="success-divider"></div>
+          <div class="success-next">
+            <h3>Что будет дальше</h3>
+            <div class="success-steps">
+              <div class="success-step"><span class="success-step__num">1</span><span>Мы подготовим <span data-success-product-acc>металлическую бирку</span> к отправке.</span></div>
+              <div class="success-step"><span class="success-step__num">2</span><span>Отправим информацию о доставке на вашу почту.</span></div>
+              <div class="success-step"><span class="success-step__num">3</span><span>Статус заказа можно будет посмотреть в личном кабинете.</span></div>
+            </div>
+          </div>
+          <div class="success-delivery">
+            <div class="success-delivery__label">Способ получения</div>
+            <div class="success-delivery__value" data-success-delivery>Курьером · адрес из заказа</div>
+          </div>
+        </section>
+      </div>
+      
+<aside class="order-summary" data-reveal>
+  <h2 class="order-summary__title">Ваш заказ</h2>
+  <div class="order-summary__product">
+    <div class="order-summary__visual" data-summary-visual><span class="tag-visual tag-visual--metal"><img src="assets/img/qr-sample.png" alt=""></span></div>
+    <div>
+      <div class="order-summary__name" data-summary-product>Металлическая бирка</div>
+      <div class="order-summary__sub">Для вещи «<span data-summary-item>—</span>»</div>
+      <div class="order-summary__sub">Количество: 1 шт.</div>
+    </div>
+  </div>
+  <div class="order-summary__divider"></div>
+  <div class="order-summary__row"><span>Товар</span><span data-summary-product-price>1 490 ₽</span></div>
+  <div class="order-summary__row"><span data-summary-delivery-label>Курьерская доставка</span><span data-summary-delivery-price>199 ₽</span></div>
+  <div class="order-summary__divider"></div>
+  <div class="order-summary__total"><span>Оплачено</span><b data-summary-total>1 689 ₽</b></div>
+  <a class="btn btn--dark order-summary__btn" href="dashboard.html">Вернуться в личный кабинет</a>
+  <p class="order-summary__note">Чек придёт на электронную почту</p>
+</aside>
+    </div>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

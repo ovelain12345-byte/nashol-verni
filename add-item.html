@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Добавить вещь — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="add-item" data-auth-required="1">
+<header class="app-header">
+    <div class="container-app app-header__inner">
+      <a class="logo " href="dashboard.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <nav class="app-nav" aria-label="Навигация кабинета"><a href="dashboard.html">Обзор</a><a href="items.html" class="is-active" aria-current="page">Мои вещи</a><a href="chats.html">Чаты</a></nav>
+      <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
+        <span class="app-user__name" data-user-name>Гость</span>
+        <span class="avatar" data-user-initial aria-hidden="true">Г</span>
+      </a>
+    </div>
+  </header>
+<main class="app-main app-main--tight">
+  <div class="container-app">
+    <div class="page-head page-head--compact">
+      <h1 data-add-title>Добавить вещь</h1>
+    </div>
+    <div class="add-grid">
+      <section class="form-card" data-reveal>
+        <form class="form" data-form="item" novalidate>
+          <label class="field"><span class="field__label">Название</span><input class="field__control" type="text" name="name" placeholder="Название вещи" maxlength="60" autocomplete="off" required></label>
+          <label class="field">
+            <span class="field__label">Категория</span>
+            <select class="field__control" name="category" required>
+              <option value="" selected disabled>Выберите категорию</option>
+              <option>Аксессуары</option>
+              <option>Электроника</option>
+              <option>Документы</option>
+              <option>Одежда</option>
+              <option>Другое</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">Описание</span>
+            <textarea class="field__control field__control--area" name="description" placeholder="Краткое описание вещи" maxlength="200"></textarea>
+          </label>
+          <div class="field">
+            <span class="field__label">Фотография (необязательно)</span>
+            <label class="photo-drop" data-photo-drop>
+              <input type="file" accept="image/*" data-photo-input aria-label="Загрузить фотографию">
+              <span class="photo-drop__corner"></span>
+              <span class="photo-drop__label" data-photo-label>Место для фотографии</span>
+            </label>
+          </div>
+          <button class="btn btn--dark btn--block" type="submit">Сохранить</button>
+        </form>
+      </section>
+      <aside class="preview-card" data-reveal style="--reveal-delay:.08s">
+        <h2>Предпросмотр QR-кода</h2>
+        <div class="preview-card__qr">
+          <div class="preview-card__qr-inner">
+            <img src="assets/img/qr-sample.png" alt="Предпросмотр QR-кода" width="246" height="246">
+            <span class="preview-card__caption">Так будет выглядеть QR-код</span>
+          </div>
+        </div>
+        <p class="preview-card__note">Код создаётся автоматически после сохранения</p>
+      </aside>
+    </div>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

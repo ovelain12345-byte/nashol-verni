@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оплата через СБП — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="payment-sbp" data-auth-required="1">
+<header class="public-header"><a class="logo " href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a></header>
+<main class="flow-main" data-payment-page="sbp">
+  <div class="container-app">
+    <div class="flow-head">
+      <a class="flow-head__back" href="checkout-courier.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад к оформлению</a>
+      <h1>Оплата через СБП</h1>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-col">
+        <section class="pay-card" data-reveal>
+          <h2 class="sbp-block__title">Оплата по QR-коду</h2>
+          <div class="sbp-grid">
+            <div>
+              <div class="sbp-qr"><img src="assets/img/qr-sample.png" alt="Демонстрационный QR-код для оплаты через СБП" width="224" height="224"></div>
+              <div class="sbp-qr-caption">Демонстрационный QR-код</div>
+            </div>
+            <div class="sbp-steps">
+              <div class="sbp-step"><span class="sbp-step__num">1</span><div><div class="sbp-step__title">Откройте приложение банка</div><div class="sbp-step__sub">Любого банка, который поддерживает СБП</div></div></div>
+              <div class="sbp-step"><span class="sbp-step__num">2</span><div><div class="sbp-step__title">Выберите оплату по QR-коду</div><div class="sbp-step__sub">Обычно это пункт «Оплата по QR» или «Сканер»</div></div></div>
+              <div class="sbp-step"><span class="sbp-step__num">3</span><div><div class="sbp-step__title">Наведите камеру на код</div><div class="sbp-step__sub">Проверьте сумму и подтвердите платёж</div></div></div>
+            </div>
+          </div>
+          <div class="sbp-status" data-sbp-status>
+            <span class="sbp-status__left"><span class="sbp-spinner"></span><span data-sbp-status-text>Ожидаем подтверждение платежа</span></span>
+            <span class="sbp-status__timer" data-sbp-timer>Код действует 10:00</span>
+          </div>
+        </section>
+      </div>
+      
+<aside class="order-summary" data-reveal>
+  <h2 class="order-summary__title">Ваш заказ</h2>
+  <div class="order-summary__product">
+    <div class="order-summary__visual" data-summary-visual><span class="tag-visual tag-visual--metal"><img src="assets/img/qr-sample.png" alt=""></span></div>
+    <div>
+      <div class="order-summary__name" data-summary-product>Металлическая бирка</div>
+      <div class="order-summary__sub">Для вещи «<span data-summary-item>—</span>»</div>
+      <div class="order-summary__sub">Количество: 1 шт.</div>
+    </div>
+  </div>
+  <div class="order-summary__divider"></div>
+  <div class="order-summary__row"><span>Товар</span><span data-summary-product-price>1 490 ₽</span></div>
+  <div class="order-summary__row"><span data-summary-delivery-label>Курьерская доставка</span><span data-summary-delivery-price>199 ₽</span></div>
+  <div class="order-summary__divider"></div>
+  <div class="order-summary__total"><span>Итого</span><b data-summary-total>1 689 ₽</b></div>
+  <a class="btn btn--outline-soft order-summary__btn" href="payment-card.html">Выбрать другой способ оплаты</a>
+  <p class="order-summary__note">Оплата подтвердится автоматически</p>
+</aside>
+    </div>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

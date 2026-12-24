@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Личный кабинет — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="dashboard" data-auth-required="1">
+<header class="app-header">
+    <div class="container-app app-header__inner">
+      <a class="logo " href="dashboard.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <nav class="app-nav" aria-label="Навигация кабинета"><a href="dashboard.html" class="is-active" aria-current="page">Обзор</a><a href="items.html">Мои вещи</a><a href="chats.html">Чаты</a></nav>
+      <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
+        <span class="app-user__name" data-user-name>Гость</span>
+        <span class="avatar" data-user-initial aria-hidden="true">Г</span>
+      </a>
+    </div>
+  </header>
+<main class="app-main">
+  <div class="container-app">
+    <div class="page-head">
+      <h1 data-greeting>Добрый день!</h1>
+      <a class="btn btn--dark" href="add-item.html">Добавить вещь</a>
+    </div>
+    <section class="stats" data-reveal aria-label="Сводка">
+      <div class="stat"><div class="stat__label">Всего вещей</div><div class="stat__value" data-stat="total">00</div></div>
+      <div class="stat"><div class="stat__label">Активные QR-коды</div><div class="stat__value" data-stat="active">00</div></div>
+      <div class="stat"><div class="stat__label">Новые обращения</div><div class="stat__value" data-stat="new">00</div></div>
+      <div class="stat"><div class="stat__label">Возвращённые вещи</div><div class="stat__value" data-stat="returned">00</div></div>
+    </section>
+    <div class="dash-grid">
+      <section class="panel" data-reveal>
+        <h2 class="panel__title">Последние вещи</h2>
+        <div class="panel__list" data-recent-items><div class="empty-state">Загрузка…</div></div>
+      </section>
+      <section class="panel" data-reveal style="--reveal-delay:.08s">
+        <h2 class="panel__title">Последние чаты</h2>
+        <div class="panel__list" data-recent-chats><div class="empty-state">Загрузка…</div></div>
+      </section>
+    </div>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

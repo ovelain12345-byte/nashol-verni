@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Настройки профиля — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="profile-settings" data-auth-required="1">
+<header class="app-header app-header--wide">
+    <div class="container-wide app-header__inner">
+      <a class="logo " href="dashboard.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <nav class="app-nav" aria-label="Навигация кабинета"><a href="dashboard.html" class="is-active" aria-current="page">Обзор</a><a href="items.html">Мои вещи</a><a href="chats.html">Чаты</a></nav>
+      <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
+        <span class="app-user__name" data-user-name>Гость</span>
+        <span class="avatar" data-user-initial aria-hidden="true">Г</span>
+      </a>
+    </div>
+  </header>
+<main class="account-main" data-profile-settings>
+  <div class="container-wide">
+    <div class="account-head">
+      <a class="account-head__back" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад к обзору</a>
+      <h1>Настройки профиля</h1>
+      <p class="account-head__sub">Управляйте данными аккаунта и настройками сервиса</p>
+    </div>
+    <div class="settings-grid">
+      <section class="settings-card settings-card--profile" data-reveal>
+        <h2 class="settings-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="10" r="2.4"/><path d="M7.5 17c.7-2 2.4-3 4.5-3s3.8 1 4.5 3"/></svg> Профиль</h2>
+        <div class="profile-body">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" data-profile-avatar>
+              <span data-profile-initial aria-hidden="true">И</span>
+              <span class="profile-avatar__img" data-profile-photo-preview></span>
+              <span class="profile-avatar__cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3"/></svg><input id="profile-photo-input" type="file" accept="image/*" data-profile-photo aria-label="Изменить фото"></span>
+            </div>
+            <label class="profile-avatar__hint" for="profile-photo-input">Изменить фото</label>
+          </div>
+          <form class="profile-fields" data-form="profile" novalidate>
+            <label class="field"><span class="field__label">Имя</span><input class="field__control" type="text" name="name" placeholder="Имя" autocomplete="name" required maxlength="40"></label>
+            <label class="field"><span class="field__label">Электронная почта</span><input class="field__control" type="email" name="email" placeholder="email@example.com" autocomplete="email" required></label>
+            <label class="field"><span class="field__label">Телефон</span><input class="field__control" type="tel" name="phone" placeholder="+7 (999) 123-45-67" autocomplete="tel"></label>
+            <button class="btn btn--dark btn--block" type="submit">Сохранить изменения</button>
+          </form>
+        </div>
+        <h2 class="settings-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v2.5"/></svg> Безопасность</h2>
+        <a class="settings-row" href="change-password.html">
+          <span class="settings-row__title">Изменить пароль</span>
+          <span class="settings-row__chev" aria-hidden="true">›</span>
+        </a>
+        <div class="settings-divider"></div>
+        <div class="settings-row" data-feature="two_factor">
+          <div>
+            <div class="settings-row__title">Двухфакторная аутентификация <span class="feature-badge" data-feature-badge hidden>Недоступно</span></div>
+            <div class="settings-row__sub">Приложение-аутентификатор</div>
+            <a class="settings-row__link" href="authenticator-setup.html" data-twofa-link>Настроить</a>
+          </div>
+          <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Двухфакторная аутентификация" data-twofa-toggle></button>
+        </div>
+      </section>
+      <div class="settings-col">
+        <section class="settings-card settings-card--right" data-feature="appearance" data-reveal style="--reveal-delay:.06s">
+          <h2 class="settings-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-1.9 0-.6-.2-1.1-.5-1.5-.3-.4-.4-.8-.4-1.2 0-1 .8-1.7 1.9-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.8" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg> Внешний вид <span class="feature-badge" data-feature-badge hidden>Недоступно</span></h2>
+          <div class="theme-grid">
+            <button class="theme-tile theme-tile--light" type="button" data-theme-choice="light" aria-pressed="true">
+              <span class="theme-tile__preview"></span><span class="theme-tile__label">Светлая</span><span class="theme-tile__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+            </button>
+            <button class="theme-tile theme-tile--dark" type="button" data-theme-choice="dark" aria-pressed="false">
+              <span class="theme-tile__preview"></span><span class="theme-tile__label">Тёмная</span><span class="theme-tile__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+            </button>
+            <button class="theme-tile theme-tile--system" type="button" data-theme-choice="system" aria-pressed="false">
+              <span class="theme-tile__preview"></span><span class="theme-tile__label">Системная</span><span class="theme-tile__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+            </button>
+          </div>
+        </section>
+        <section class="settings-card settings-card--right" data-reveal style="--reveal-delay:.12s">
+          <h2 class="settings-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> Уведомления</h2>
+          <div class="notify-list">
+            <div class="notify-row"><span>О новых сообщениях</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления о новых сообщениях" data-notify="messages"></button></div>
+            <div class="notify-row"><span>Об изменении статуса вещей</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления об изменении статуса вещей" data-notify="status"></button></div>
+          </div>
+        </section>
+        <section class="settings-card settings-card--right settings-card--account" data-reveal style="--reveal-delay:.18s">
+          <h2 class="settings-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14"/><path d="M9 7V5h6v2"/><path d="M7 7l1 12h8l1-12"/><path d="M10 11v5M14 11v5"/></svg> Аккаунт</h2>
+          <a class="settings-link-row" href="delete-account.html"><span>Удалить аккаунт</span><span>Перейти ›</span></a>
+          <button class="settings-link-row settings-link-row--button" type="button" data-logout><span>Выйти из аккаунта</span><span>Выход</span></button>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

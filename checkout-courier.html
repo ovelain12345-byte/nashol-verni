@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оформление заказа — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="checkout" data-auth-required="1">
+<header class="public-header"><a class="logo " href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a></header>
+<main class="flow-main" data-checkout-mode="courier">
+  <div class="container-app">
+    <div class="flow-head">
+      <a class="flow-head__back" href="order-tag.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад к выбору</a>
+      <h1>Оформление заказа</h1>
+    </div>
+    <form class="flow-grid" data-form="checkout" novalidate>
+      <div class="flow-col">
+        <section class="checkout-card" data-reveal>
+          <div class="step-head"><span class="step-num">1</span><h2>Контактные данные</h2></div>
+          <div class="form-grid">
+            <label class="field"><span class="field__label">Имя и фамилия</span><input class="field__control" type="text" name="name" placeholder="Имя Фамилия" autocomplete="name" required maxlength="80"></label>
+            <label class="field"><span class="field__label">Телефон</span><input class="field__control" type="tel" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" required></label>
+          </div>
+          
+<div class="email-confirm" data-email-box>
+  <div class="email-confirm__main">
+    <div class="email-confirm__label">Это ваша почта? Сюда придут чек и данные о доставке</div>
+    <div class="email-confirm__value" data-email-value data-email-default="user@example.com">user@example.com</div>
+    <input class="field__control email-confirm__input" type="email" data-email-input aria-label="Электронная почта" autocomplete="email">
+  </div>
+  <div class="email-confirm__actions">
+    <button class="text-btn text-btn--line" type="button" data-email-edit>Изменить</button><button class="text-btn" type="button" data-email-confirm>Да, верно</button>
+  </div>
+</div>
+        </section>
+        <section class="checkout-card" data-reveal style="--reveal-delay:.05s">
+          <div class="step-head"><span class="step-num">2</span><h2>Способ получения</h2></div>
+          <div class="choice-row">
+            <a class="choice is-selected" href="checkout-courier.html" aria-current="true">
+              <span class="choice__radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span><span class="choice__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
+              <span class="choice__text"><span class="choice__title">Курьером</span><span class="choice__sub">К двери · от 199 ₽ · 1–3 дня</span></span>
+            </a>
+            <a class="choice" href="checkout-pickup.html">
+              <span class="choice__radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span><span class="choice__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg></span>
+              <span class="choice__text"><span class="choice__title">Пункт выдачи</span><span class="choice__sub">На карте · от 99 ₽ · 1–3 дня</span></span>
+            </a>
+          </div>
+          
+          <div class="form-grid checkout-fields">
+            <label class="field"><span class="field__label">Город</span><input class="field__control" type="text" name="city" value="Москва" required></label>
+            <label class="field"><span class="field__label">Улица и дом</span><input class="field__control" type="text" name="street" placeholder="Улица, номер дома" required></label>
+            <label class="field"><span class="field__label">Квартира или офис</span><input class="field__control" type="text" name="apartment" placeholder="Номер"></label>
+            <label class="field"><span class="field__label">Комментарий курьеру</span><input class="field__control" type="text" name="comment" placeholder="Подъезд, этаж, код домофона"></label>
+          </div>
+        </section>
+        <section class="checkout-card" data-reveal style="--reveal-delay:.1s">
+          <div class="step-head"><span class="step-num">3</span><h2>Способ оплаты</h2></div>
+          <div class="choice-row" data-payment-choices>
+            <button class="choice is-selected" type="button" data-payment="card" aria-pressed="true">
+              <span class="choice__radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span><span class="choice__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/></svg></span>
+              <span class="choice__text"><span class="choice__title">Банковская карта</span><span class="choice__sub">Mastercard, Мир</span></span>
+            </button>
+            <button class="choice" type="button" data-payment="sbp" aria-pressed="false">
+              <span class="choice__radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span><span class="choice__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v4l5 7-5 7v2"/><path d="M19 3v18"/><path d="M5 11h12"/></svg></span>
+              <span class="choice__text"><span class="choice__title">СБП</span><span class="choice__sub">Оплата через приложение банка</span></span>
+            </button>
+          </div>
+        </section>
+      </div>
+      
+<aside class="order-summary" data-reveal>
+  <h2 class="order-summary__title">Ваш заказ</h2>
+  <div class="order-summary__product">
+    <div class="order-summary__visual" data-summary-visual><span class="tag-visual tag-visual--metal"><img src="assets/img/qr-sample.png" alt=""></span></div>
+    <div>
+      <div class="order-summary__name" data-summary-product>Металлическая бирка</div>
+      <div class="order-summary__sub">Для вещи «<span data-summary-item>—</span>»</div>
+      <div class="order-summary__sub">Количество: 1 шт.</div>
+    </div>
+  </div>
+  <div class="order-summary__divider"></div>
+  <div class="order-summary__row"><span>Товар</span><span data-summary-product-price>1 490 ₽</span></div>
+  <div class="order-summary__row"><span data-summary-delivery-label>Курьерская доставка</span><span data-summary-delivery-price>199 ₽</span></div>
+  <div class="order-summary__divider"></div>
+  <div class="order-summary__total"><span>Итого</span><b data-summary-total>1 689 ₽</b></div>
+  <button class="btn btn--dark order-summary__btn" type="submit" data-pay-template="Перейти к оплате · {sum}">Перейти к оплате · 1 689 ₽</button>
+  <p class="order-summary__note">Заказ можно проверить перед оплатой</p>
+</aside>
+    </form>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

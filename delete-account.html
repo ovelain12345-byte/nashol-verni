@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Удаление аккаунта — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="delete-account" data-auth-required="1">
+<header class="app-header app-header--wide">
+    <div class="container-wide app-header__inner">
+      <a class="logo " href="dashboard.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <nav class="app-nav" aria-label="Навигация кабинета"><a href="dashboard.html" class="is-active" aria-current="page">Обзор</a><a href="items.html">Мои вещи</a><a href="chats.html">Чаты</a></nav>
+      <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
+        <span class="app-user__name" data-user-name>Гость</span>
+        <span class="avatar" data-user-initial aria-hidden="true">Г</span>
+      </a>
+    </div>
+  </header>
+<main class="account-main">
+  <div class="container-wide">
+    <div class="account-head">
+      <a class="account-head__back" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад к обзору</a>
+      <h1>Удаление аккаунта</h1>
+      <p class="account-head__sub">Перед удалением убедитесь, что хотите закрыть аккаунт</p>
+    </div>
+    <section class="account-panel account-panel--wide">
+      <div class="danger-callout">
+        <span class="danger-callout__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg></span>
+        <div>
+          <div class="danger-callout__title">Это действие нельзя будет отменить</div>
+          <div class="danger-callout__text">После удаления вы потеряете доступ к профилю.</div>
+        </div>
+      </div>
+      <h3 class="danger-subtitle">Что произойдёт после удаления?</h3>
+      <ul class="danger-list">
+        <li>Профиль и личные настройки станут недоступны.</li>
+        <li>Список вещей и переписки больше не будут доступны.</li>
+        <li>Перед удалением завершите все вопросы по возврату вещей.</li>
+      </ul>
+      <div class="account-form__divider"></div>
+      <form class="form danger-form" data-form="delete-account" novalidate>
+        <div class="form-grid">
+          <label class="field"><span class="field__label">Для подтверждения введите слово УДАЛИТЬ</span><input class="field__control" type="text" name="confirm" placeholder="УДАЛИТЬ" autocomplete="off" required></label>
+          <label class="field"><span class="field__label">Введите пароль</span><input class="field__control" type="password" name="password" placeholder="Ваш текущий пароль" autocomplete="current-password" required></label>
+        </div>
+        <div class="danger-actions">
+          <button class="btn btn--danger" type="submit">Удалить аккаунт</button>
+          <a class="btn btn--light btn--outline-soft" href="profile-settings.html">Отмена</a>
+        </div>
+        <p class="danger-hint">Если вы передумали, просто вернитесь к настройкам.</p>
+      </form>
+    </section>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

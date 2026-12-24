@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>нашёл — верни — сервис возврата вещей по QR-меткам</title>
+  <meta name="description" content="Создай QR-метку для своей вещи — и если её найдут, человек сможет связаться с тобой через безопасную страницу без раскрытия личного номера.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--landing" data-page="landing">
+
+<header class="site-header">
+  <div class="container-landing site-header__inner">
+    <a class="logo " href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a href="#how">Как это работает</a>
+      <a href="#features">Возможности</a>
+      <a href="#faq">Частые вопросы</a>
+    </nav>
+    <div class="site-header__actions">
+      <a class="link-login" href="login.html">Войти</a>
+      <a class="btn btn--dark" href="register.html">Начать бесплатно</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero__content">
+      <span class="eyebrow" data-reveal>Сервис возврата вещей</span>
+      <h1 class="hero__title" data-reveal style="--reveal-delay:.06s">Потерялось?<br>Вернётся.</h1>
+      <p class="hero__lead" data-reveal style="--reveal-delay:.12s">Создай QR-метку для своей вещи — и если её найдут, человек сможет связаться с тобой через безопасную страницу. Без приложения и без раскрытия личного номера.</p>
+      <div class="hero__facts" data-reveal style="--reveal-delay:.18s">
+        <div class="hero__fact"><div class="hero__fact-title">Бесплатно</div><div class="hero__fact-text">Базовые QR-метки</div></div>
+        <div class="hero__fact"><div class="hero__fact-title">Приватно</div><div class="hero__fact-text">Телефон не виден</div></div>
+        <div class="hero__fact"><div class="hero__fact-title">Просто</div><div class="hero__fact-text">Работает через камеру</div></div>
+      </div>
+    </div>
+    <div class="hero__media" data-reveal>
+      <img src="assets/img/hero.jpg" alt="Чёрный рюкзак с металлической QR-биркой на молнии" width="1536" height="1024">
+    </div>
+  </section>
+
+  <section class="idea" id="about">
+    <div class="container-landing idea__grid">
+      <div class="idea__content">
+        <span class="section-label" data-reveal>01 / Идея сервиса</span>
+        <h2 class="section-title idea__title" data-reveal style="--reveal-delay:.05s">У каждой вещи<br>должен быть путь домой.</h2>
+        <p class="idea__text" data-reveal style="--reveal-delay:.1s">«Нашёл — верни» помогает вернуть потерянную вещь без поиска владельца в соцсетях и публикации личного номера телефона.</p>
+        <a class="btn btn--outline idea__btn" href="#features" data-reveal style="--reveal-delay:.15s">Узнать о проекте <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="idea__media" data-reveal>
+        <img src="assets/img/tags.jpg" alt="Металлические и пластиковые QR-бирки на камне" width="1448" height="1086" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="container-landing">
+      <span class="section-label" data-reveal>02 / Решения</span>
+      <h2 class="section-title" data-reveal style="--reveal-delay:.05s">Защита начинается с простой метки.</h2>
+      <p class="features__lead" data-reveal style="--reveal-delay:.1s">Выбери формат под свои вещи и привычки.</p>
+      <div class="features__grid">
+        <div class="features__photo" data-reveal>
+          <img src="assets/img/tags.jpg" alt="QR-бирки: металлическая, пластиковая и текстильная" width="1448" height="1086" loading="lazy">
+        </div>
+        <article class="card-qr" data-reveal style="--reveal-delay:.08s">
+          <span class="card-qr__label">QR-бирки</span>
+          <h3 class="card-qr__title">Для вещей,<br>которые всегда<br>с тобой.</h3>
+          <p class="card-qr__text">Металл или пластик.<br>Уникальный QR-код<br>для связи с владельцем.</p>
+          <a class="card-qr__link" href="order-tag.html">Подробнее о бирках</a>
+        </article>
+        <div class="features__side" data-reveal style="--reveal-delay:.16s">
+          <div class="features__side-photo">
+            <img src="assets/img/tracker.jpg" alt="Белый Bluetooth-трекер с логотипом" width="225" height="265" loading="lazy">
+          </div>
+          <article class="card-tracker">
+            <span class="card-tracker__label">Хит-трекеры</span>
+            <h3 class="card-tracker__title">Поиск вещи<br>рядом с тобой.</h3>
+            <p class="card-tracker__text">Bluetooth · уведомления</p>
+          </article>
+        </div>
+      </div>
+      <div class="features__note" data-reveal>
+        <b>QR-метки — бесплатно в базовом формате.</b>
+        <span>Платные физические бирки и трекеры — дополнительные способы защитить то, что важно.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="how">
+    <div class="container-landing">
+      <div class="process__head">
+        <div>
+          <span class="section-label" data-reveal>03 / Процесс</span>
+          <h2 class="section-title" data-reveal style="--reveal-delay:.05s">Всего три шага.</h2>
+        </div>
+        <p class="process__note" data-reveal style="--reveal-delay:.1s">Никаких сложных настроек и отдельного приложения.</p>
+      </div>
+      <div class="process__grid">
+        <div class="step" data-reveal>
+          <span class="step__num">01</span>
+          <h3 class="step__title">Добавь вещь</h3>
+          <p class="step__text">Назови её, выбери категорию и сохрани в личном кабинете.</p>
+          <span class="step__arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </div>
+        <div class="step" data-reveal style="--reveal-delay:.08s">
+          <span class="step__num">02</span>
+          <h3 class="step__title">Получи QR-код</h3>
+          <p class="step__text">Сервис создаст уникальный код, который можно скачать и распечатать.</p>
+          <span class="step__arrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
+        </div>
+        <div class="step" data-reveal style="--reveal-delay:.16s">
+          <span class="step__num">03</span>
+          <h3 class="step__title">Верни вещь домой</h3>
+          <p class="step__text">Нашедший сканирует код и оставляет сообщение владельцу.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="privacy" id="privacy">
+    <div class="container-landing privacy__grid">
+      <div>
+        <span class="section-label" data-reveal>04 / Приватность</span>
+        <h2 class="privacy__title" data-reveal style="--reveal-delay:.05s">Нашедший связывается с тобой — не получает твой номер.</h2>
+        <p class="privacy__text" data-reveal style="--reveal-delay:.1s">После сканирования QR открывается страница вещи. Человек оставляет сообщение, а ты видишь обращение в личном кабинете и сам решаешь, как ответить.</p>
+        <p class="privacy__strong" data-reveal style="--reveal-delay:.15s">Твой личный номер остаётся скрытым.</p>
+      </div>
+      <div class="privacy__card" data-reveal>
+        <div class="logo"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></div>
+        <span class="privacy__pill">Страница по QR-коду</span>
+        <h3>Вещь найдена</h3>
+        <p class="privacy__item">Чёрный рюкзак</p>
+        <p class="privacy__desc">Если ты нашёл эту вещь, оставь сообщение владельцу. Контактные данные останутся скрытыми.</p>
+        <textarea class="privacy__field" rows="2" placeholder="Напиши, где ты нашёл вещь…" aria-label="Сообщение владельцу"></textarea>
+        <a class="btn btn--dark" href="item.html">Отправить сообщение</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cabinet" id="cabinet">
+    <div class="container-landing cabinet__grid">
+      <div>
+        <span class="section-label" data-reveal>05 / Личный кабинет</span>
+        <h2 class="section-title cabinet__title" data-reveal style="--reveal-delay:.05s">Всё нужное —<br>в одном месте.</h2>
+        <p class="cabinet__text" data-reveal style="--reveal-delay:.1s">Добавляй вещи, смотри активные QR-коды и получай обращения. Без лишних разделов.</p>
+        <a class="btn btn--dark cabinet__btn" href="dashboard.html" data-reveal style="--reveal-delay:.15s">Посмотреть кабинет</a>
+      </div>
+      <div class="cabinet__mock" data-reveal>
+        <div class="mock-head">
+          <div class="logo"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></div>
+          <span class="mock-head__name">Кирилл</span>
+          <span class="mock-head__spacer"></span>
+        </div>
+        <div class="mock-divider"></div>
+        <div class="mock-title-row">
+          <div>
+            <h3>Мои вещи</h3>
+            <p>Твои зарегистрированные предметы</p>
+          </div>
+          <a class="btn btn--dark" href="add-item.html">Добавить вещь</a>
+        </div>
+        <div class="mock-rows">
+          <div class="mock-row">
+            <span class="mock-row__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V7a5 5 0 0 1 10 0v2"/><rect x="5" y="9" width="14" height="12" rx="3.5"/><path d="M9 14h6"/><path d="M9 21v-4h6v4"/></svg></span>
+            <div class="mock-row__body"><div class="mock-row__name">Рюкзак</div><div class="mock-row__sub">QR активен · добавлен сегодня</div></div>
+            <span class="badge badge--soft-green">Активен</span>
+          </div>
+          <div class="mock-row">
+            <span class="mock-row__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5"/><path d="m15.5 7.5 2.5 2.5"/><path d="m18 5 2.5 2.5"/></svg></span>
+            <div class="mock-row__body"><div class="mock-row__name">Ключи</div><div class="mock-row__sub">QR активен · 12 декабря</div></div>
+            <span class="badge badge--soft-green">Активен</span>
+          </div>
+          <div class="mock-row">
+            <span class="mock-row__icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/></svg></span>
+            <div class="mock-row__body"><div class="mock-row__name">Наушники</div><div class="mock-row__sub">QR активен · 10 декабря</div></div>
+            <span class="badge badge--soft-green">Активен</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="container-landing">
+      <span class="section-label" data-reveal>Вопросы</span>
+      <h2 class="faq__title" data-reveal style="--reveal-delay:.05s">Часто спрашивают</h2>
+      <div class="faq__list">
+        <div class="faq__row" data-reveal>
+          <div class="faq__q">QR-код бесплатный?</div>
+          <div class="faq__a">Да, базовую QR-метку можно создать бесплатно.</div>
+        </div>
+        <div class="faq__row" data-reveal style="--reveal-delay:.05s">
+          <div class="faq__q">Нужно ли приложение?</div>
+          <div class="faq__a">Нет. Нашедшему достаточно камеры смартфона.</div>
+        </div>
+        <div class="faq__row" data-reveal style="--reveal-delay:.1s">
+          <div class="faq__q">Увидит ли нашедший мой номер?</div>
+          <div class="faq__a">Нет, личный номер не показывается на странице вещи.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="cta-wrap">
+  <div class="container-landing">
+    <section class="cta" id="start">
+      <div>
+        <h2 data-reveal>Сделай свои вещи<br>возвращаемыми.</h2>
+        <p data-reveal style="--reveal-delay:.07s">Создай первую QR-метку бесплатно.</p>
+      </div>
+      <a class="btn" href="register.html" data-reveal style="--reveal-delay:.12s">Создать аккаунт <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
+    </section>
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <a class="logo " href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+        <span>© 2026 · нашёл — верни</span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

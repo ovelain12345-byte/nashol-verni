@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Резервные коды — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="backup-codes" data-auth-required="1">
+<header class="app-header app-header--wide">
+    <div class="container-wide app-header__inner">
+      <a class="logo " href="dashboard.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <nav class="app-nav" aria-label="Навигация кабинета"><a href="dashboard.html" class="is-active" aria-current="page">Обзор</a><a href="items.html">Мои вещи</a><a href="chats.html">Чаты</a></nav>
+      <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
+        <span class="app-user__name" data-user-name>Гость</span>
+        <span class="avatar" data-user-initial aria-hidden="true">Г</span>
+      </a>
+    </div>
+  </header>
+<main class="account-main">
+  <div class="container-wide">
+    <div class="account-head">
+      <a class="account-head__back" href="profile-settings.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> К настройкам профиля</a>
+      <h1>Двухфакторная защита включена</h1>
+      <p class="account-head__sub">При входе теперь понадобится код из приложения-аутентификатора</p>
+    </div>
+    <section class="account-panel account-panel--wide backup-panel">
+      <div class="backup-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></div>
+      <h2 class="backup-title">Приложение подключено</h2>
+      <p class="backup-text">Сохраните резервные коды на случай потери телефона.</p>
+      <div class="backup-box">
+        <div class="backup-box__label">Резервные коды</div>
+        <div class="backup-codes" data-backup-codes>AB7K-29LM QP4D-83RT MN6X-51ZA</div>
+        <div class="backup-box__hint">Каждый код можно использовать только один раз.</div>
+        <div class="backup-box__hint">Храните их в безопасном месте и не передавайте другим.</div>
+      </div>
+      <div class="backup-actions">
+        <button class="btn btn--light btn--outline-soft" type="button" data-download-codes><svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M5 20h14"/></svg> Скачать коды</button>
+        <button class="btn btn--light btn--outline-soft" type="button" data-copy="AB7K-29LM QP4D-83RT MN6X-51ZA"><svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg> Скопировать</button>
+        <a class="btn btn--dark" href="profile-settings.html">Готово</a>
+      </div>
+      <p class="backup-note">Резервные коды показываются только при подключении.</p>
+    </section>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

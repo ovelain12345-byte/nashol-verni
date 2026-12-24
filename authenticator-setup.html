@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Подключение аутентификатора — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="authenticator-setup" data-auth-required="1">
+<header class="app-header app-header--wide">
+    <div class="container-wide app-header__inner">
+      <a class="logo " href="dashboard.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <nav class="app-nav" aria-label="Навигация кабинета"><a href="dashboard.html" class="is-active" aria-current="page">Обзор</a><a href="items.html">Мои вещи</a><a href="chats.html">Чаты</a></nav>
+      <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
+        <span class="app-user__name" data-user-name>Гость</span>
+        <span class="avatar" data-user-initial aria-hidden="true">Г</span>
+      </a>
+    </div>
+  </header>
+<main class="account-main">
+  <div class="container-wide">
+    <div class="account-head">
+      <a class="account-head__back" href="profile-settings.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад к настройкам</a>
+      <h1>Подключение приложения-аутентификатора</h1>
+      <p class="account-head__sub">Отсканируйте QR-код, затем подтвердите подключение кодом из приложения</p>
+    </div>
+    <section class="auth-setup-card">
+      <div class="auth-setup-grid">
+        <div class="auth-setup-col">
+          <h3 class="setup-title">1. Установите приложение</h3>
+          <p class="setup-text">Подойдёт Google Authenticator или Microsoft Authenticator.</p>
+          <div class="setup-callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><div><b>Откройте приложение на телефоне</b><span>Нажмите «+» и добавьте аккаунт.</span></div></div>
+          <h3 class="setup-title setup-title--gap">2. Отсканируйте QR-код</h3>
+          <p class="setup-text">В приложении выберите сканирование QR-кода.</p>
+          <div class="setup-qr">
+            <div class="setup-qr__box"><img src="assets/img/qr-sample.png" alt="QR-код для привязки аккаунта" width="220" height="220"></div>
+            <span class="setup-qr__caption">QR-код привязки аккаунта</span>
+          </div>
+          <p class="setup-text setup-text--small">Не сканируется? Введите ключ вручную:</p>
+          <div class="secret-box"><span class="secret-box__key">ABCD EFGH IJKL MNOP</span><button class="secret-box__copy" type="button" data-copy="ABCD EFGH IJKL MNOP">Скопировать</button></div>
+        </div>
+        <span class="auth-setup-divider" aria-hidden="true"></span>
+        <div class="auth-setup-col">
+          <h3 class="setup-title">3. Подтвердите подключение</h3>
+          <p class="setup-text">Введите текущий 6-значный код из приложения.</p>
+          <div class="setup-callout setup-callout--important"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg><div><b>Важно</b><span>Код автоматически обновляется примерно каждые 30 секунд.</span></div></div>
+          <form class="form auth-setup-form" data-form="authenticator" novalidate>
+            <div class="field field--code">
+              <span class="field__label">Код из приложения</span>
+              <div class="code-inputs" data-code-inputs>
+                <input class="code-cell" type="text" inputmode="numeric" maxlength="1" placeholder="•" autocomplete="one-time-code" aria-label="Цифра 1" data-code-cell><input class="code-cell" type="text" inputmode="numeric" maxlength="1" placeholder="•" autocomplete="one-time-code" aria-label="Цифра 2" data-code-cell><input class="code-cell" type="text" inputmode="numeric" maxlength="1" placeholder="•" autocomplete="one-time-code" aria-label="Цифра 3" data-code-cell><input class="code-cell" type="text" inputmode="numeric" maxlength="1" placeholder="•" autocomplete="one-time-code" aria-label="Цифра 4" data-code-cell><input class="code-cell" type="text" inputmode="numeric" maxlength="1" placeholder="•" autocomplete="one-time-code" aria-label="Цифра 5" data-code-cell><input class="code-cell" type="text" inputmode="numeric" maxlength="1" placeholder="•" autocomplete="one-time-code" aria-label="Цифра 6" data-code-cell>
+              </div>
+            </div>
+            <p class="setup-text setup-text--small">Защита включится только после проверки кода.</p>
+            <button class="btn btn--dark btn--block setup-submit" type="submit">Подтвердить и включить защиту</button>
+            <p class="setup-text setup-text--small setup-text--center">После подключения сохраните резервные коды для восстановления доступа.</p>
+          </form>
+          <a class="btn btn--light btn--block setup-cancel" href="profile-settings.html">Отмена</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

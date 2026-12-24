@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вещь найдена — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--public" data-page="item">
+<header class="public-header">
+  <a class="logo " href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+</header>
+<main class="public-main">
+  <article class="item-card">
+    <div class="item-card__photo" data-reveal>
+      <img src="assets/img/item-illustration.png" alt="Иллюстрация вещи" width="512" height="220" data-item-photo>
+    </div>
+    <h1 class="item-card__title" data-item-name data-reveal style="--reveal-delay:.05s">Загрузка…</h1>
+    <p class="item-card__desc" data-item-desc data-reveal style="--reveal-delay:.08s"></p>
+    <span class="trust-pill" data-reveal style="--reveal-delay:.1s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5.5 5.8v5.4c0 4.1 2.7 7.2 6.5 8.8 3.8-1.6 6.5-4.7 6.5-8.8V5.8L12 3Z"/></svg> Ваши данные под защитой</span>
+    <div class="item-steps" data-reveal style="--reveal-delay:.13s">
+      <div class="item-step"><span class="item-step__num">1</span>Регистрация</div>
+      <div class="item-step"><span class="item-step__num">2</span>Чат с владельцем</div>
+    </div>
+    <button class="btn btn--dark item-card__btn" type="button" data-contact-owner data-reveal style="--reveal-delay:.16s">Написать владельцу</button>
+    <button class="item-card__login" type="button" data-contact-login>Войти</button>
+  </article>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

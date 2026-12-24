@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--modal" data-page="login">
+<div class="modal-stage modal-stage--auth"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+      <a class="modal__close" href="index.html" aria-label="Закрыть окно"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></a>
+      <a class="logo logo--modal" href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <h1 class="modal__title" id="mt">Вход</h1>
+      <p class="modal__subtitle">Добро пожаловать обратно</p>
+      <form class="modal__form form" data-form="login" novalidate>
+        <label class="field"><span class="field__label">Электронная почта</span><input class="field__control" type="email" name="email" placeholder="name@mail.ru" autocomplete="email" required></label>
+        <label class="field"><span class="field__label">Пароль</span><input class="field__control" type="password" name="password" placeholder="••••••••" autocomplete="current-password" required></label>
+        <div class="form__row--right"><a class="modal__link" href="forgot-password.html">Забыли пароль?</a></div>
+        <button class="btn btn--dark btn--block" type="submit">Войти</button>
+      </form>
+      <a class="modal__bottom" href="register.html">Создать аккаунт</a>
+    </div></div>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

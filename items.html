@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мои вещи — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="items" data-auth-required="1">
+<header class="app-header">
+    <div class="container-app app-header__inner">
+      <a class="logo " href="dashboard.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <nav class="app-nav" aria-label="Навигация кабинета"><a href="dashboard.html">Обзор</a><a href="items.html" class="is-active" aria-current="page">Мои вещи</a><a href="chats.html">Чаты</a></nav>
+      <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
+        <span class="app-user__name" data-user-name>Гость</span>
+        <span class="avatar" data-user-initial aria-hidden="true">Г</span>
+      </a>
+    </div>
+  </header>
+<main class="app-main">
+  <div class="container-app">
+    <div class="page-head">
+      <h1>Мои вещи</h1>
+      <a class="btn btn--dark" href="add-item.html">Добавить вещь</a>
+    </div>
+    <div class="toolbar" data-reveal>
+      <input class="search" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию" data-items-search>
+      <button class="pill is-active" type="button" data-filter-all>Все</button>
+      <div class="filter" data-filter-dropdown="category">
+        <button class="pill" type="button" data-filter-toggle aria-haspopup="true" aria-expanded="false">Категория</button>
+        <div class="filter__menu" role="menu">
+          <button class="filter__option is-selected" type="button" role="menuitem" data-category="">Все категории</button>
+          <button class="filter__option" type="button" role="menuitem" data-category="Аксессуары">Аксессуары</button>
+          <button class="filter__option" type="button" role="menuitem" data-category="Электроника">Электроника</button>
+          <button class="filter__option" type="button" role="menuitem" data-category="Документы">Документы</button>
+          <button class="filter__option" type="button" role="menuitem" data-category="Одежда">Одежда</button>
+          <button class="filter__option" type="button" role="menuitem" data-category="Другое">Другое</button>
+        </div>
+      </div>
+      <div class="filter" data-filter-dropdown="status">
+        <button class="pill" type="button" data-filter-toggle aria-haspopup="true" aria-expanded="false">Статус QR</button>
+        <div class="filter__menu" role="menu">
+          <button class="filter__option is-selected" type="button" role="menuitem" data-status="">Любой статус</button>
+          <button class="filter__option" type="button" role="menuitem" data-status="active">Активен</button>
+          <button class="filter__option" type="button" role="menuitem" data-status="off">Отключён</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-card" data-reveal>
+      <div class="table-row table-row--head">
+        <span>Название</span><span>Категория</span><span>Дата добавления</span><span>Статус QR</span><span>Действия</span>
+      </div>
+      <div data-items-table><div class="empty-state">Загрузка…</div></div>
+    </div>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

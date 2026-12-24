@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказать бирку — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="order-tag" data-auth-required="1">
+<header class="app-header">
+    <div class="container-app app-header__inner">
+      <a class="logo " href="dashboard.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <nav class="app-nav" aria-label="Навигация кабинета"><a href="dashboard.html">Обзор</a><a href="items.html" class="is-active" aria-current="page">Мои вещи</a><a href="chats.html">Чаты</a></nav>
+      <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
+        <span class="app-user__name" data-user-name>Гость</span>
+        <span class="avatar" data-user-initial aria-hidden="true">Г</span>
+      </a>
+    </div>
+  </header>
+<main class="app-main app-main--tight app-main--order">
+  <div class="container-app">
+    <div class="order-top">
+      <a class="order-back" href="qr-code.html" data-order-back><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад к QR-коду</a>
+      <h1>Заказать бирку</h1>
+    </div>
+    <div class="order-grid" data-order-grid data-reveal>
+  <article class="order-card" data-order-card="metal" data-order-id="metal" data-order-name="Металлическая" data-order-short="Металлическая бирка" data-order-price="1490">
+    <span class="order-card__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+    <div class="order-card__visual"><span class="tag-visual tag-visual--metal"><img src="assets/img/qr-sample.png" alt="Бирка с QR-кодом"></span></div>
+    <h3 class="order-card__title">Металлическая</h3>
+    <p class="order-card__desc">Нержавеющая сталь, гравировка QR</p>
+    <div class="order-card__foot">
+      <div class="order-card__price">1 490 ₽</div>
+      <button class="order-card__pick" type="button" data-order-pick>Выбрать</button>
+    </div>
+  </article>
+  <article class="order-card" data-order-card="plastic" data-order-id="plastic" data-order-name="Пластиковая" data-order-short="Пластиковая бирка" data-order-price="990">
+    <span class="order-card__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+    <div class="order-card__visual"><span class="tag-visual tag-visual--plastic"><img src="assets/img/qr-sample.png" alt="Бирка с QR-кодом"></span></div>
+    <h3 class="order-card__title">Пластиковая</h3>
+    <p class="order-card__desc">Лёгкая и прочная, для ключей и сумок</p>
+    <div class="order-card__foot">
+      <div class="order-card__price">990 ₽</div>
+      <button class="order-card__pick" type="button" data-order-pick>Выбрать</button>
+    </div>
+  </article>
+  <article class="order-card" data-order-card="textile" data-order-id="textile" data-order-name="Текстильная" data-order-short="Текстильная бирка" data-order-price="790">
+    <span class="order-card__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+    <div class="order-card__visual"><span class="tag-visual tag-visual--textile"><img src="assets/img/qr-sample.png" alt="Бирка с QR-кодом"></span></div>
+    <h3 class="order-card__title">Текстильная</h3>
+    <p class="order-card__desc">Пришивается к одежде и рюкзакам</p>
+    <div class="order-card__foot">
+      <div class="order-card__price">790 ₽</div>
+      <button class="order-card__pick" type="button" data-order-pick>Выбрать</button>
+    </div>
+  </article>
+  <article class="order-card" data-order-card="sticker" data-order-id="sticker" data-order-name="Наклейка" data-order-short="Наклейка" data-order-price="390">
+    <span class="order-card__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+    <div class="order-card__visual"><span class="tag-visual tag-visual--sticker"><img src="assets/img/qr-sample.png" alt="Наклейка с QR-кодом"></span></div>
+    <h3 class="order-card__title">Наклейка</h3>
+    <p class="order-card__desc">Клеится на ноутбук, телефон и документы</p>
+    <div class="order-card__foot">
+      <div class="order-card__price">390 ₽</div>
+      <button class="order-card__pick" type="button" data-order-pick>Выбрать</button>
+    </div>
+  </article>
+  <article class="order-card" data-order-card="bt" data-order-id="bt" data-order-name="Hit / Bluetooth-трекер" data-order-short="Hit / Bluetooth-трекер" data-order-price="2490">
+    <span class="order-card__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+    <div class="order-card__visual"><span class="device-visual"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg></span></div>
+    <h3 class="order-card__title">Hit / Bluetooth-трекер</h3>
+    <p class="order-card__desc">Поиск вещи рядом по Bluetooth</p>
+    <div class="order-card__foot">
+      <div class="order-card__price">2 490 ₽</div>
+      <button class="order-card__pick" type="button" data-order-pick>Выбрать</button>
+    </div>
+  </article>
+  <article class="order-card" data-order-card="gps" data-order-id="gps" data-order-name="GPS-трекер" data-order-short="GPS-трекер" data-order-price="3490">
+    <span class="order-card__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span>
+    <div class="order-card__visual"><span class="device-visual device-visual--gps"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg></span></div>
+    <h3 class="order-card__title">GPS-трекер</h3>
+    <p class="order-card__desc">Отслеживание местоположения на карте</p>
+    <div class="order-card__foot">
+      <div class="order-card__price">3 490 ₽</div>
+      <button class="order-card__pick" type="button" data-order-pick>Выбрать</button>
+    </div>
+  </article></div>
+    <div class="order-panel" data-reveal>
+      <div>
+        <div class="order-panel__title" data-order-selected>Выбрано: Металлическая</div>
+        <div class="order-panel__sub">Для вещи «<span data-order-item>…</span>»</div>
+      </div>
+      <button class="btn btn--dark" type="button" data-order-continue>Продолжить</button>
+    </div>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

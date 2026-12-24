@@ -1,0 +1,12 @@
+# Python / Django
+.venv/
+__pycache__/
+*.py[cod]
+backend/.env
+backend/.pgdata/
+backend/pg.log
+backend/staticfiles/
+
+# Служебное
+.DS_Store
+Thumbs.db

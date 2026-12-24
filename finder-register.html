@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регистрация — написать владельцу — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--modal" data-page="finder-register">
+<div class="modal-stage modal-stage--finder"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+      <a class="modal__close" href="item.html" aria-label="Закрыть окно"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></a>
+      <a class="logo logo--modal" href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <h1 class="modal__title modal__title--tight" id="mt">Регистрация</h1>
+      <form class="modal__form form" data-form="finder-register" novalidate>
+        <label class="field"><span class="field__label">Имя</span><input class="field__control" type="text" name="name" placeholder="Ваше имя" autocomplete="name" required maxlength="40"></label>
+        <label class="field"><span class="field__label">Электронная почта</span><input class="field__control" type="email" name="email" placeholder="name@mail.ru" autocomplete="email" required></label>
+        <label class="field"><span class="field__label">Пароль</span><input class="field__control" type="password" name="password" placeholder="Минимум 8 символов" autocomplete="new-password" minlength="8" required></label>
+        <label class="field"><span class="field__label">Повтор пароля</span><input class="field__control" type="password" name="repeat" placeholder="Повторите пароль" autocomplete="new-password" minlength="8" data-match="password" required></label>
+        <label class="check"><input type="checkbox" name="terms" required><span class="check__box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span><span>Согласен с условиями использования</span></label>
+        <label class="check"><input type="checkbox" name="privacy" required><span class="check__box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg></span><span>Согласие на обработку персональных данных</span></label>
+        <button class="btn btn--dark btn--block" type="submit">Зарегистрироваться</button>
+      </form>
+      <a class="modal__bottom" href="finder-login.html">Войти</a>
+    </div></div>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

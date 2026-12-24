@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оплата банковской картой — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page page--app" data-page="payment-card" data-auth-required="1">
+<header class="public-header"><a class="logo " href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a></header>
+<main class="flow-main" data-payment-page="card">
+  <div class="container-app">
+    <div class="flow-head">
+      <a class="flow-head__back" href="checkout-courier.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад к оформлению</a>
+      <h1>Оплата банковской картой</h1>
+    </div>
+    <form class="flow-grid" data-form="payment-card" novalidate>
+      <div class="flow-col">
+        <section class="pay-card" data-reveal>
+          <div class="pay-card__head">
+            <h2>Данные карты</h2>
+            <span class="secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14v2.5"/></svg> Защищённое соединение</span>
+          </div>
+          <label class="field"><span class="field__label">Номер карты</span><input class="field__control" type="text" name="cardNumber" placeholder="0000 0000 0000 0000" inputmode="numeric" autocomplete="cc-number" maxlength="19" required></label>
+          <div class="form-grid checkout-fields">
+            <label class="field"><span class="field__label">Срок действия</span><input class="field__control" type="text" name="expiry" placeholder="ММ / ГГ" inputmode="numeric" autocomplete="cc-exp" maxlength="7" required></label>
+            <label class="field"><span class="field__label">CVC / CVV</span><input class="field__control" type="text" name="cvc" placeholder="•••" inputmode="numeric" autocomplete="cc-csc" maxlength="3" required></label>
+          </div>
+          <div class="pay-info">
+            <b>Данные карты обрабатывает платёжный сервис</b>
+            <span>Сайт «Нашёл — верни» не хранит данные банковской карты.</span>
+          </div>
+        </section>
+        <p class="pay-caption">После подтверждения оплаты вы вернётесь на сайт.</p>
+      </div>
+      
+<aside class="order-summary" data-reveal>
+  <h2 class="order-summary__title">Ваш заказ</h2>
+  <div class="order-summary__product">
+    <div class="order-summary__visual" data-summary-visual><span class="tag-visual tag-visual--metal"><img src="assets/img/qr-sample.png" alt=""></span></div>
+    <div>
+      <div class="order-summary__name" data-summary-product>Металлическая бирка</div>
+      <div class="order-summary__sub">Для вещи «<span data-summary-item>—</span>»</div>
+      <div class="order-summary__sub">Количество: 1 шт.</div>
+    </div>
+  </div>
+  <div class="order-summary__divider"></div>
+  <div class="order-summary__row"><span>Товар</span><span data-summary-product-price>1 490 ₽</span></div>
+  <div class="order-summary__row"><span data-summary-delivery-label>Курьерская доставка</span><span data-summary-delivery-price>199 ₽</span></div>
+  <div class="order-summary__divider"></div>
+  <div class="order-summary__total"><span>Итого</span><b data-summary-total>1 689 ₽</b></div>
+  <button class="btn btn--dark order-summary__btn" type="submit" data-pay-template="Оплатить {sum}">Оплатить 1 689 ₽</button>
+  <p class="order-summary__note">Защищённое соединение</p>
+</aside>
+    </form>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
