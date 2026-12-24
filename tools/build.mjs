@@ -824,7 +824,7 @@ writeFileSync(join(root, 'chats.html'), page({
   page: 'chats',
   auth: true,
   content: `${appHeader('chats')}
-<main class="app-main app-main--tight" data-chat-mode="owner">
+<main class="app-main app-main--tight" data-chat-mode="all">
 ${chatShell}
 </main>`,
 }));

@@ -3,6 +3,7 @@ import uuid
 from datetime import timezone as dt_timezone
 
 import qrcode
+from django.db.models import Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -297,11 +298,16 @@ def conversations_collection(request):
     if not request.user.is_authenticated:
         return _json({"ok": False, "message": "Требуется вход в аккаунт."}, status=401)
 
-    role = request.GET.get("role", "owner")
+    role = request.GET.get("role", "all")
     if role == "finder":
         queryset = Conversation.objects.filter(finder=request.user)
-    else:
+    elif role == "owner":
         queryset = Conversation.objects.filter(item__owner=request.user)
+    else:
+        # Все чаты пользователя: и как владельца вещи, и как нашедшего.
+        queryset = Conversation.objects.filter(
+            Q(item__owner=request.user) | Q(finder=request.user)
+        ).distinct()
     queryset = queryset.select_related("item", "finder").order_by("-updated_at")
     return _json(
         {"ok": True, "chats": [_conversation_payload(c, request.user) for c in queryset]}

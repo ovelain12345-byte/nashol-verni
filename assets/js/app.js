@@ -1694,7 +1694,10 @@
     const tabsEl = $('[data-chat-tabs]');
     if (!modeEl || !listEl || !windowEl || !tabsEl) return;
 
-    const isFinder = modeEl.dataset.chatMode === 'finder';
+    const chatMode = modeEl.dataset.chatMode || 'all';
+    const isFinder = chatMode === 'finder';
+    const isAll = chatMode === 'all';
+    const roleQuery = isFinder ? 'finder' : (chatMode === 'owner' ? 'owner' : 'all');
     const DETAIL_POLL_MS = 1500;
     const LIST_POLL_MS = 4000;
     let chats = [];
@@ -1733,7 +1736,7 @@
       if (!visible.length) {
         const emptyText = chats.length
           ? (activeTab === 'new' ? 'Новых обращений нет' : activeTab === 'inwork' ? 'Нет чатов в работе' : 'Нет возвращённых вещей')
-          : (isFinder ? 'Вы ещё не писали владельцам вещей' : 'Обращений пока нет');
+          : (isFinder ? 'Вы ещё не писали владельцам вещей' : isAll ? 'У вас пока нет чатов' : 'Обращений пока нет');
         listEl.innerHTML = `<div class="chat-list__empty">${emptyText}</div>`;
         return;
       }
@@ -1782,7 +1785,9 @@
           ? 'Выберите чат слева, чтобы открыть переписку.'
           : (isFinder
             ? 'У вас пока нет чатов. Откройте страницу найденной вещи по QR-коду и напишите владельцу.'
-            : 'Здесь появятся сообщения, когда кто-то найдёт вашу вещь и напишет вам.');
+            : isAll
+              ? 'Здесь появятся ваши чаты — и как владельца вещи, и как нашедшего.'
+              : 'Здесь появятся сообщения, когда кто-то найдёт вашу вещь и напишет вам.');
         setWindowMessage(emptyText);
         return;
       }
@@ -1839,7 +1844,7 @@
     }
 
     async function loadList() {
-      const result = await apiRequest(`/api/chats/?role=${isFinder ? 'finder' : 'owner'}`);
+      const result = await apiRequest(`/api/chats/?role=${roleQuery}`);
       if (!result.available) {
         chats = [];
         setWindowMessage('Сервер недоступен. Запустите Django-сервер.');
@@ -1920,7 +1925,7 @@
       if (listBusy || document.hidden) return;
       listBusy = true;
       try {
-        const result = await apiRequest(`/api/chats/?role=${isFinder ? 'finder' : 'owner'}`);
+        const result = await apiRequest(`/api/chats/?role=${roleQuery}`);
         if (!result.available || !result.ok || !result.data) return;
         const freshChats = result.data.chats || [];
         const activeStill = !!activeId && freshChats.some((c) => c.id === activeId);
@@ -2014,6 +2019,11 @@
       setActiveTab(requested.status);
       activeId = requestedId;
     } else {
+      // Если в текущей вкладке пусто, показываем самый свежий чат, чтобы
+      // возвращённые и старые переписки не «терялись» при открытии страницы.
+      if (!visibleChats().length && chats.length) {
+        setActiveTab(chats[0].status);
+      }
       ensureActive();
     }
     renderList();

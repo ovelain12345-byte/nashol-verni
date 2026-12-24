@@ -164,6 +164,38 @@ class ChatApiTests(TestCase):
         self.assertEqual(finder_list[0]["name"], "Владелец вещи")
         self.assertEqual(other_list, [])
 
+    def test_all_chats_include_owner_and_finder_roles_after_return(self):
+        conversation_id = self._start_chat()
+        # Возвращаем вещь: чат остаётся в списках обоих участников
+        post_json(self.owner_client, f"/api/chats/{conversation_id}/return/")
+        # Второй чат: владелец становится нашедшим для вещи другого пользователя
+        other_item = Item.objects.create(owner=self.other, name="Ключи", category="Аксессуары")
+        other_conv, _ = Conversation.objects.get_or_create(item=other_item, finder=self.owner)
+
+        owner_all = self.owner_client.get(CHATS_URL, {"role": "all"}).json()["chats"]
+        self.assertEqual(
+            {(c["id"], c["role"]) for c in owner_all},
+            {(conversation_id, "owner"), (other_conv.pk, "finder")},
+        )
+        returned = next(c for c in owner_all if c["id"] == conversation_id)
+        self.assertEqual(returned["status"], "returned")
+        self.assertTrue(returned["is_closed"])
+
+        finder_all = self.finder_client.get(CHATS_URL, {"role": "all"}).json()["chats"]
+        self.assertEqual({(c["id"], c["role"]) for c in finder_all}, {(conversation_id, "finder")})
+        self.assertEqual(finder_all[0]["status"], "returned")
+
+        # Без параметра role тоже возвращаются все чаты пользователя
+        default_list = self.owner_client.get(CHATS_URL).json()["chats"]
+        self.assertEqual(
+            {(c["id"], c["role"]) for c in default_list},
+            {(conversation_id, "owner"), (other_conv.pk, "finder")},
+        )
+
+        # Закрытый чат по-прежнему доступен обоим для просмотра истории
+        self.assertEqual(self.finder_client.get(f"/api/chats/{conversation_id}/").status_code, 200)
+        self.assertEqual(self.owner_client.get(f"/api/chats/{conversation_id}/").status_code, 200)
+
     def test_message_flow_and_statuses(self):
         conversation_id = self._start_chat()
         detail_url = f"/api/chats/{conversation_id}/"
