@@ -2194,6 +2194,7 @@
         <label class="field"><span class="field__label">Повтор пароля</span><input class="field__control" type="password" name="repeat" placeholder="Повторите пароль" autocomplete="new-password" minlength="8" data-match="password" required></label>
         <label class="check"><input type="checkbox" name="terms" required><span class="check__box">${ICONS.check}</span><span>Согласен с условиями использования</span></label>
         <label class="check"><input type="checkbox" name="privacy" required><span class="check__box">${ICONS.check}</span><span>Согласие на обработку персональных данных</span></label>
+        <p class="auth-drawer__legal">Нажимая «Зарегистрироваться», вы принимаете <a href="offer.html" target="_blank" rel="noopener">условия оферты</a> и <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>.</p>
         <button class="btn btn--dark btn--block" type="submit">Зарегистрироваться</button>
       </form>
       <p class="auth-drawer__switch">Уже есть аккаунт? <button type="button" data-auth-switch="login">Войти</button></p>

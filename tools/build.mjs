@@ -1,6 +1,6 @@
 /* Сборка статических HTML-страниц прототипа «нашёл — верни».
    Запуск: node tools/build.mjs (файлы перезаписываются в корне проекта). */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -116,6 +116,39 @@ function appHeaderWide(active = 'dashboard') {
       </a>
     </div>
   </header>`;
+}
+
+/* ---------- публичная шапка и футер для юридических страниц ---------- */
+function publicHeader(active = '') {
+  const nav = [
+    ['index.html', 'Главная', 'home'],
+    ['offer.html', 'Оферта', 'offer'],
+    ['privacy.html', 'Политика конфиденциальности', 'privacy'],
+  ].map(([href, label, key]) =>
+    `<a href="${href}"${key === active ? ' class="is-current" aria-current="page"' : ''}>${label}</a>`).join('');
+  return `<header class="site-header">
+    <div class="container-landing site-header__inner">
+      ${logo('index.html')}
+      <nav class="site-nav" aria-label="Основная навигация">${nav}</nav>
+      <div class="site-header__actions">
+        <a class="link-login" href="login.html">Войти</a>
+        <a class="btn btn--dark" href="register.html">Начать бесплатно</a>
+      </div>
+    </div>
+  </header>`;
+}
+
+function legalFooter() {
+  return `<footer class="site-footer">
+  <div class="container-landing site-footer__inner">
+    ${logo('index.html')}
+    <div class="site-footer__links">
+      <a href="offer.html">Публичная оферта</a>
+      <a href="privacy.html">Политика конфиденциальности</a>
+    </div>
+    <span>© 2026 · нашёл — верни</span>
+  </div>
+</footer>`;
 }
 
 /* ---------- блок «Ваш заказ» для оформления, оплаты и успеха ---------- */
@@ -352,6 +385,10 @@ const landingContent = `
     <footer class="site-footer">
       <div class="site-footer__inner">
         ${logo('index.html')}
+        <div class="site-footer__links">
+          <a href="offer.html">Публичная оферта</a>
+          <a href="privacy.html">Политика конфиденциальности</a>
+        </div>
         <span>© 2026 · нашёл — верни</span>
       </div>
     </footer>
@@ -408,6 +445,7 @@ const modalPages = [
         ${fieldHtml('Повтор пароля', 'type="password" name="repeat" placeholder="Повторите пароль" autocomplete="new-password" minlength="8" data-match="password" required')}
         ${checkHtml('Согласен с условиями использования', 'terms')}
         ${checkHtml('Согласие на обработку персональных данных', 'privacy')}
+        <p class="form-legal">Нажимая «Зарегистрироваться», вы принимаете <a href="offer.html" target="_blank" rel="noopener">условия оферты</a> и <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>.</p>
         <button class="btn btn--dark btn--block" type="submit">Зарегистрироваться</button>
       </form>
       <a class="modal__bottom" href="login.html">Войти</a>
@@ -501,6 +539,7 @@ const modalPages = [
         ${fieldHtml('Повтор пароля', 'type="password" name="repeat" placeholder="Повторите пароль" autocomplete="new-password" minlength="8" data-match="password" required')}
         ${checkHtml('Согласен с условиями использования', 'terms')}
         ${checkHtml('Согласие на обработку персональных данных', 'privacy')}
+        <p class="form-legal">Нажимая «Зарегистрироваться», вы принимаете <a href="offer.html" target="_blank" rel="noopener">условия оферты</a> и <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>.</p>
         <button class="btn btn--dark btn--block" type="submit">Зарегистрироваться</button>
       </form>
       <a class="modal__bottom" href="finder-login.html">Войти</a>
@@ -1191,6 +1230,11 @@ writeFileSync(join(root, 'profile-settings.html'), page({
         </section>
       </div>
     </div>
+    <p class="account-legal">
+      <a href="offer.html">Публичная оферта</a>
+      <span aria-hidden="true">·</span>
+      <a href="privacy.html">Политика конфиденциальности</a>
+    </p>
   </div>
 </main>`,
 }));
@@ -1435,6 +1479,37 @@ writeFileSync(join(root, 'backup-codes.html'), page({
     </section>
   </div>
 </main>`,
+}));
+
+/* ==========================================================================
+   ЮРИДИЧЕСКИЕ СТРАНИЦЫ
+   Фрагменты лежат в tools/legal/*.html (конвертация из PDF).
+   ========================================================================== */
+const legalOffer = readFileSync(join(root, 'tools', 'legal', 'offer.html'), 'utf8');
+const legalPrivacy = readFileSync(join(root, 'tools', 'legal', 'privacy.html'), 'utf8');
+
+writeFileSync(join(root, 'offer.html'), page({
+  title: 'Публичная оферта — нашёл — верни',
+  desc: 'Публичная оферта и правила использования сервиса «нашёл — верни». Редакция от 25 декабря 2026 года.',
+  bodyClass: 'page--legal',
+  page: 'offer',
+  content: `${publicHeader('offer')}
+<main class="legal-page">
+${legalOffer}
+</main>
+${legalFooter()}`,
+}));
+
+writeFileSync(join(root, 'privacy.html'), page({
+  title: 'Политика конфиденциальности — нашёл — верни',
+  desc: 'Политика конфиденциальности и обработки персональных данных сервиса «нашёл — верни». Редакция от 26 декабря 2026 года.',
+  bodyClass: 'page--legal',
+  page: 'privacy',
+  content: `${publicHeader('privacy')}
+<main class="legal-page">
+${legalPrivacy}
+</main>
+${legalFooter()}`,
 }));
 
 console.log('Готово: HTML-страницы собраны в', root);
