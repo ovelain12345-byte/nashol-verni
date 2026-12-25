@@ -7,7 +7,7 @@
   <meta name="description" content="Создай QR-метку для своей вещи — и если её найдут, человек сможет связаться с тобой через безопасную страницу без раскрытия личного номера.">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=my3iahil">
 </head>
 <body class="page page--landing" data-page="landing">
 
@@ -20,8 +20,8 @@
       <a href="#faq">Частые вопросы</a>
     </nav>
     <div class="site-header__actions">
-      <a class="link-login" href="login.html">Войти</a>
-      <a class="btn btn--dark" href="register.html">Начать бесплатно</a>
+      <a class="link-login" href="login.html" data-public-login>Войти</a>
+      <a class="btn btn--dark" href="register.html" data-public-register>Начать бесплатно</a>
     </div>
   </div>
 </header>
@@ -213,7 +213,7 @@
         <h2 data-reveal>Сделай свои вещи<br>возвращаемыми.</h2>
         <p data-reveal style="--reveal-delay:.07s">Создай первую QR-метку бесплатно.</p>
       </div>
-      <a class="btn" href="register.html" data-reveal style="--reveal-delay:.12s">Создать аккаунт <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
+      <a class="btn" href="register.html" data-public-cta data-reveal style="--reveal-delay:.12s">Создать аккаунт <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
     </section>
     <footer class="site-footer">
       <div class="site-footer__inner">
@@ -229,6 +229,6 @@
 </div>
 
 <div class="toast" data-toast-box role="status" aria-live="polite"></div>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=my3iahil"></script>
 </body>
 </html>

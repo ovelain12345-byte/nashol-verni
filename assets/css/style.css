@@ -45,6 +45,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
@@ -76,8 +78,10 @@ img { max-width: 100%; }
 /* --------------------------------------------------------------------------
    Переходы между страницами и появление блоков
    -------------------------------------------------------------------------- */
-@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes pageOut { to { opacity: 0; transform: translateY(-8px); } }
+/* Только opacity: transform на body делает его containing block для
+   fixed-элементов (auth-drawer, подтверждения, toast) и ломает их при прокрутке. */
+@keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pageOut { to { opacity: 0; } }
 
 html.js body.page { animation: pageIn .5s var(--ease) both; }
 html.js body.page.is-leaving { animation: pageOut .18s ease forwards; pointer-events: none; }
@@ -1368,6 +1372,13 @@ body.confirm-open { overflow: hidden; }
    ========================================================================== */
 .site-nav a.is-current { color: var(--ink); }
 .site-nav a.is-current::after { transform: scaleX(1); }
+.site-header__actions .site-header__account { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 10px 0 18px; }
+.site-header__account-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-header__account .avatar { width: 32px; height: 32px; background: #fff; color: var(--ink); font-size: 13px; }
+@media (max-width: 600px) {
+  .site-header__account-name { display: none; }
+  .site-header__actions .site-header__account { padding: 0 10px; }
+}
 .site-footer__links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .site-footer__links a { color: var(--ink-2); transition: color .2s; }
 .site-footer__links a:hover { color: var(--ink); }

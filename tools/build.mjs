@@ -1,10 +1,16 @@
 /* Сборка статических HTML-страниц прототипа «нашёл — верни».
    Запуск: node tools/build.mjs (файлы перезаписываются в корне проекта). */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// Метка версии для CSS/JS: при изменении файлов ссылки получают новый ?v=,
+// чтобы браузер не держал старые стили и скрипты после обновления.
+const assetVersion = Math.floor(Math.max(
+  statSync(join(root, 'assets/css/style.css')).mtimeMs,
+  statSync(join(root, 'assets/js/app.js')).mtimeMs,
+)).toString(36);
 
 /* ---------- иконки и общие куски ---------- */
 const I = {
@@ -66,14 +72,14 @@ const head = (title, desc = '') => `<!doctype html>
   <meta name="description" content="${desc}">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=${assetVersion}">
 </head>`;
 
 const page = ({ title, bodyClass = '', page = '', content, desc = '', auth = false }) => `${head(title, desc)}
 <body class="page ${bodyClass}" data-page="${page}"${auth ? ' data-auth-required="1"' : ''}>
 ${content}
 <div class="toast" data-toast-box role="status" aria-live="polite"></div>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=${assetVersion}"></script>
 </body>
 </html>
 `;
@@ -119,20 +125,13 @@ function appHeaderWide(active = 'dashboard') {
 }
 
 /* ---------- публичная шапка и футер для юридических страниц ---------- */
-function publicHeader(active = '') {
-  const nav = [
-    ['index.html', 'Главная', 'home'],
-    ['offer.html', 'Оферта', 'offer'],
-    ['privacy.html', 'Политика конфиденциальности', 'privacy'],
-  ].map(([href, label, key]) =>
-    `<a href="${href}"${key === active ? ' class="is-current" aria-current="page"' : ''}>${label}</a>`).join('');
+function publicHeader() {
   return `<header class="site-header">
     <div class="container-landing site-header__inner">
       ${logo('index.html')}
-      <nav class="site-nav" aria-label="Основная навигация">${nav}</nav>
       <div class="site-header__actions">
-        <a class="link-login" href="login.html">Войти</a>
-        <a class="btn btn--dark" href="register.html">Начать бесплатно</a>
+        <a class="link-login" href="login.html" data-public-login>Войти</a>
+        <a class="btn btn--dark" href="register.html" data-public-register>Начать бесплатно</a>
       </div>
     </div>
   </header>`;
@@ -187,8 +186,8 @@ const landingContent = `
       <a href="#faq">Частые вопросы</a>
     </nav>
     <div class="site-header__actions">
-      <a class="link-login" href="login.html">Войти</a>
-      <a class="btn btn--dark" href="register.html">Начать бесплатно</a>
+      <a class="link-login" href="login.html" data-public-login>Войти</a>
+      <a class="btn btn--dark" href="register.html" data-public-register>Начать бесплатно</a>
     </div>
   </div>
 </header>
@@ -380,7 +379,7 @@ const landingContent = `
         <h2 data-reveal>Сделай свои вещи<br>возвращаемыми.</h2>
         <p data-reveal style="--reveal-delay:.07s">Создай первую QR-метку бесплатно.</p>
       </div>
-      <a class="btn" href="register.html" data-reveal style="--reveal-delay:.12s">Создать аккаунт ${I.arrow}</a>
+      <a class="btn" href="register.html" data-public-cta data-reveal style="--reveal-delay:.12s">Создать аккаунт ${I.arrow}</a>
     </section>
     <footer class="site-footer">
       <div class="site-footer__inner">
@@ -1493,7 +1492,7 @@ writeFileSync(join(root, 'offer.html'), page({
   desc: 'Публичная оферта и правила использования сервиса «нашёл — верни». Редакция от 25 декабря 2026 года.',
   bodyClass: 'page--legal',
   page: 'offer',
-  content: `${publicHeader('offer')}
+  content: `${publicHeader()}
 <main class="legal-page">
 ${legalOffer}
 </main>
@@ -1505,7 +1504,7 @@ writeFileSync(join(root, 'privacy.html'), page({
   desc: 'Политика конфиденциальности и обработки персональных данных сервиса «нашёл — верни». Редакция от 26 декабря 2026 года.',
   bodyClass: 'page--legal',
   page: 'privacy',
-  content: `${publicHeader('privacy')}
+  content: `${publicHeader()}
 <main class="legal-page">
 ${legalPrivacy}
 </main>

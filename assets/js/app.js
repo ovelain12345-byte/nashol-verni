@@ -144,6 +144,8 @@
     const authMatch = href.match(AUTH_LINK_RE);
     if (authMatch) {
       event.preventDefault();
+      // Уже авторизован — вместо формы входа/регистрации ведём в кабинет
+      if (authState.authenticated) { go('dashboard.html'); return; }
       let next = '';
       if (authMatch[2]) next = new URLSearchParams(authMatch[2]).get('next') || '';
       openAuthDrawer(authMatch[1], { next });
@@ -2276,6 +2278,7 @@
       features: features || authState.features || { two_factor: false, appearance: false },
     };
     applyUser();
+    applyPublicHeaderAuth();
     document.body.classList.add('is-authenticated');
     document.body.classList.remove('is-guest');
     const next = authDrawerNext;
@@ -2375,6 +2378,55 @@
     restore();
   }
 
+  /* Шапка публичных страниц: для вошедшего — имя и переход в кабинет
+     вместо «Войти» / «Начать бесплатно» */
+  function applyPublicHeaderAuth() {
+    const actions = document.querySelector('.site-header__actions');
+    if (!actions) return;
+    const login = actions.querySelector('[data-public-login]');
+    const register = actions.querySelector('[data-public-register]');
+    const authed = authState.available && authState.authenticated;
+    let account = actions.querySelector('[data-public-account]');
+
+    if (authed) {
+      const name = (authState.user && authState.user.name) || getUser().name || 'Личный кабинет';
+      if (!account) {
+        account = document.createElement('a');
+        account.href = 'dashboard.html';
+        account.className = 'btn btn--dark site-header__account';
+        account.setAttribute('data-public-account', '');
+        account.innerHTML = '<span class="site-header__account-name" data-public-account-name></span><span class="avatar" data-public-account-initial aria-hidden="true"></span>';
+        actions.appendChild(account);
+      }
+      const nameEl = account.querySelector('[data-public-account-name]');
+      const initEl = account.querySelector('[data-public-account-initial]');
+      if (nameEl) nameEl.textContent = name;
+      if (initEl) initEl.textContent = (name.trim().charAt(0) || 'К').toUpperCase();
+      account.hidden = false;
+      if (login) login.hidden = true;
+      if (register) register.hidden = true;
+    } else {
+      if (account) account.hidden = true;
+      if (login) login.hidden = false;
+      if (register) register.hidden = false;
+    }
+
+    const cta = document.querySelector('[data-public-cta]');
+    if (cta) {
+      if (authed) {
+        if (!cta.dataset.originalHref) {
+          cta.dataset.originalHref = cta.getAttribute('href') || '';
+          cta.dataset.originalHtml = cta.innerHTML;
+        }
+        cta.setAttribute('href', 'dashboard.html');
+        cta.textContent = 'Перейти в личный кабинет';
+      } else if (cta.dataset.originalHref) {
+        cta.setAttribute('href', cta.dataset.originalHref);
+        if (cta.dataset.originalHtml) cta.innerHTML = cta.dataset.originalHtml;
+      }
+    }
+  }
+
   /* ---------------------------------------------------------------------
      Запуск
      --------------------------------------------------------------------- */
@@ -2382,6 +2434,7 @@
     injectAuthDrawer();
     const state = await initAuthState();
     applyUser();
+    applyPublicHeaderAuth();
 
     // Старые отдельные страницы входа/регистрации при работе с Django
     // превращаются в лендинг с открытой выдвижной панелью.
