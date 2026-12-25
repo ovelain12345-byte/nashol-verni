@@ -315,12 +315,12 @@ class SiteSettingsTests(TestCase):
         self.client = Client()
         self.client.login(email="user@example.ru", password="Shtorm-2026!")
 
-    def test_defaults_false_and_me_features(self):
+    def test_defaults_and_me_features(self):
         self.assertFalse(self.site.two_factor_enabled)
-        self.assertFalse(self.site.appearance_enabled)
+        self.assertTrue(self.site.appearance_enabled)
         me = self.client.get("/api/auth/me/").json()
-        self.assertEqual(me["features"], {"two_factor": False, "appearance": False})
-        self.assertEqual(Client().get("/api/auth/me/").json()["features"], {"two_factor": False, "appearance": False})
+        self.assertEqual(me["features"], {"two_factor": False, "appearance": True})
+        self.assertEqual(Client().get("/api/auth/me/").json()["features"], {"two_factor": False, "appearance": True})
 
     def test_flags_exposed_after_enable(self):
         from .models import SiteSettings
@@ -337,6 +337,8 @@ class SiteSettingsTests(TestCase):
         admin = User.objects.create_superuser(
             email="admin@example.ru", name="Админ", password="Shtorm-2026!"
         )
+        self.site.appearance_enabled = False
+        self.site.save()
         client = Client()
         client.force_login(admin)
         listing = client.get("/admin/core/sitesettings/")

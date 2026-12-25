@@ -125,7 +125,7 @@ class LoginLogoutApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertFalse(data["authenticated"])
-        self.assertEqual(data["features"], {"two_factor": False, "appearance": False})
+        self.assertEqual(data["features"], {"two_factor": False, "appearance": True})
 
     def test_api_post_requires_csrf(self):
         client = Client(enforce_csrf_checks=True)

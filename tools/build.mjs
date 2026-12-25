@@ -72,6 +72,7 @@ const head = (title, desc = '') => `<!doctype html>
   <meta name="description" content="${desc}">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <script>document.documentElement.classList.add('js');</script>
+  <script>(function(){try{var raw=localStorage.getItem('nv:theme');var t='system';if(raw){try{t=JSON.parse(raw);}catch(e){t=raw;}}if(t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.theme='dark';}}catch(e){}})();</script>
   <link rel="stylesheet" href="assets/css/style.css?v=${assetVersion}">
 </head>`;
 

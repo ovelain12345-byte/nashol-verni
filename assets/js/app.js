@@ -37,6 +37,31 @@
   };
 
   /* ---------------------------------------------------------------------
+     Тема оформления: light / dark / system
+     --------------------------------------------------------------------- */
+  function resolveTheme(value) {
+    if (value === 'system') {
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    return value === 'dark' ? 'dark' : 'light';
+  }
+
+  function applyTheme(value) {
+    const resolved = resolveTheme(value);
+    if (resolved === 'dark') document.documentElement.dataset.theme = 'dark';
+    else document.documentElement.removeAttribute('data-theme');
+  }
+
+  const systemDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function syncSystemTheme() {
+    if ((store.get('theme', 'system') || 'system') === 'system') applyTheme('system');
+  }
+  if (systemDarkQuery) {
+    if (systemDarkQuery.addEventListener) systemDarkQuery.addEventListener('change', syncSystemTheme);
+    else if (systemDarkQuery.addListener) systemDarkQuery.addListener(syncSystemTheme);
+  }
+
+  /* ---------------------------------------------------------------------
      Работа с Django API (сессии + CSRF). Если сайт открыт как статика
      (file:// или простой http-сервер без бэкенда), запросы вернут
      { available: false } — тогда интерфейс работает в демо-режиме.
@@ -1467,12 +1492,13 @@
       });
     }
 
-    /* Внешний вид (демо: выбор сохраняется) */
+    /* Внешний вид: светлая / тёмная / системная тема */
     const themeBtns = $$('[data-theme-choice]', rootEl);
-    let theme = store.get('theme', 'light') || 'light';
+    let theme = store.get('theme', 'system') || 'system';
     const setTheme = (value) => {
       theme = value;
       store.set('theme', theme);
+      applyTheme(theme);
       themeBtns.forEach((btn) => {
         const on = btn.dataset.themeChoice === theme;
         btn.classList.toggle('is-selected', on);
@@ -2431,6 +2457,7 @@
      Запуск
      --------------------------------------------------------------------- */
   async function boot() {
+    applyTheme(store.get('theme', 'system') || 'system');
     injectAuthDrawer();
     const state = await initAuthState();
     applyUser();

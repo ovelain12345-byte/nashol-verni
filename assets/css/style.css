@@ -1442,3 +1442,257 @@ body.confirm-open { overflow: hidden; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   html.js [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* ==========================================================================
+   ТЁМНАЯ ТЕМА (по макету Figma, страница «Тёмная тема»)
+   Палитра: фон #0f1115, карточки #181b21, приподнятые блоки #20242c,
+   границы #22252d, текст #f2f3f5 / #9d9ea1, акцент — светлые кнопки.
+   ========================================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --bg-warm: #20242c;
+  --bg-soft: #0f1115;
+  --bg-pill: #20242c;
+  --surface: #181b21;
+  --surface-2: #20242c;
+  --ink: #f2f3f5;
+  --ink-2: #9d9ea1;
+  --ink-3: #7c7f85;
+  --ink-4: #4e5156;
+  --line: #22252d;
+  --line-2: #1c1f26;
+  --line-strong: #2e323b;
+  --dark: #22252d;
+  --green: #6fbf8f;
+  --green-soft: #1b2a22;
+  --red: #b83a34;
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, .45);
+  --shadow-dark: 0 24px 70px rgba(0, 0, 0, .55);
+}
+
+/* --- База, кнопки, поля --- */
+html[data-theme="dark"] ::selection { color: #0f1115; }
+html[data-theme="dark"] .btn--dark { color: #0f1115; }
+html[data-theme="dark"] .btn--dark:hover { background: #ffffff; box-shadow: 0 12px 26px rgba(0, 0, 0, .35); }
+html[data-theme="dark"] .btn--light { background: var(--surface-2); color: var(--ink); border-color: var(--line-strong); }
+html[data-theme="dark"] .btn--light:hover { background: #2a2e37; }
+html[data-theme="dark"] .btn--outline { border-color: var(--ink); color: var(--ink); }
+html[data-theme="dark"] .btn--outline:hover { background: var(--ink); color: #0f1115; }
+html[data-theme="dark"] .btn--outline-soft { background: var(--surface-2); color: var(--ink); }
+html[data-theme="dark"] .btn--outline-soft:hover { background: #2a2e37; border-color: var(--ink-3); }
+html[data-theme="dark"] .btn--danger:hover { background: #9d302b; box-shadow: 0 12px 26px rgba(184, 58, 52, .28); }
+html[data-theme="dark"] .toast { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .badge { background: var(--surface-2); border-color: var(--line-strong); }
+html[data-theme="dark"] .badge--dark { background: var(--ink); border-color: var(--ink); color: #0f1115; }
+html[data-theme="dark"] .badge--muted { background: var(--bg-soft); border-color: var(--line); }
+html[data-theme="dark"] .badge--green { background: var(--green-soft); border-color: transparent; color: var(--green); }
+html[data-theme="dark"] .badge--soft-green { background: var(--green-soft); color: var(--green); }
+html[data-theme="dark"] .avatar { color: #0f1115; }
+html[data-theme="dark"] .avatar--photo { background: var(--surface-2); }
+html[data-theme="dark"] .site-header__account .avatar { background: #0f1115; color: #f2f3f5; }
+
+html[data-theme="dark"] .field__control,
+html[data-theme="dark"] .search,
+html[data-theme="dark"] .privacy__field,
+html[data-theme="dark"] .secret-box,
+html[data-theme="dark"] .code-cell,
+html[data-theme="dark"] .chat-composer__field { background: #0f1115; border-color: var(--line-strong); color: var(--ink); }
+html[data-theme="dark"] .field__control:focus,
+html[data-theme="dark"] .search:focus,
+html[data-theme="dark"] .privacy__field:focus,
+html[data-theme="dark"] .chat-composer__field:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(242, 243, 245, .08); }
+html[data-theme="dark"] .check__box { background: #0f1115; border-color: #3a3f48; }
+html[data-theme="dark"] .check input:checked + .check__box { background: var(--ink); border-color: var(--ink); }
+html[data-theme="dark"] .check input:checked + .check__box svg { color: #0f1115; }
+html[data-theme="dark"] select.field__control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239d9ea1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: auto;
+  padding-right: 44px;
+}
+
+/* --- Лендинг --- */
+html[data-theme="dark"] .site-header { background: rgba(15, 17, 21, .9); border-bottom-color: var(--line); }
+html[data-theme="dark"] .site-nav a { color: var(--ink-2); }
+html[data-theme="dark"] .section-label,
+html[data-theme="dark"] .hero__lead,
+html[data-theme="dark"] .hero__fact-text,
+html[data-theme="dark"] .idea__text,
+html[data-theme="dark"] .features__lead,
+html[data-theme="dark"] .card-qr__label,
+html[data-theme="dark"] .card-qr__text,
+html[data-theme="dark"] .features__note span,
+html[data-theme="dark"] .process__note,
+html[data-theme="dark"] .step__text,
+html[data-theme="dark"] .faq__a,
+html[data-theme="dark"] .cabinet__text,
+html[data-theme="dark"] .cta p,
+html[data-theme="dark"] .privacy__text,
+html[data-theme="dark"] .step__num { color: var(--ink-2); }
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .hero__title,
+html[data-theme="dark"] .hero__fact-title,
+html[data-theme="dark"] .card-qr__title,
+html[data-theme="dark"] .card-qr__link,
+html[data-theme="dark"] .features__note b,
+html[data-theme="dark"] .step__title,
+html[data-theme="dark"] .faq__title,
+html[data-theme="dark"] .faq__q { color: var(--ink); }
+html[data-theme="dark"] .idea__media img,
+html[data-theme="dark"] .features__photo img,
+html[data-theme="dark"] .features__side-photo img { filter: brightness(.82) saturate(.92); }
+html[data-theme="dark"] .hero__facts { border-top-color: var(--line); }
+html[data-theme="dark"] .step { border-top-color: var(--line-strong); }
+html[data-theme="dark"] .features__note { border-top-color: var(--line); }
+html[data-theme="dark"] .faq { border-top-color: var(--line); }
+html[data-theme="dark"] .card-qr,
+html[data-theme="dark"] .card-tracker { background: var(--surface); }
+html[data-theme="dark"] .features__side-photo { background: var(--surface-2); }
+html[data-theme="dark"] .privacy__card { background: var(--surface-2); border: 1px solid var(--line-strong); }
+html[data-theme="dark"] .privacy__pill { background: #2f343e; color: var(--ink-2); }
+html[data-theme="dark"] .privacy__item { color: var(--ink-2); }
+html[data-theme="dark"] .privacy__desc { color: var(--ink-3); }
+html[data-theme="dark"] .cta { background: var(--surface-2); }
+html[data-theme="dark"] .cta .btn { background: var(--ink); color: #0f1115; }
+html[data-theme="dark"] .cta .btn:hover { background: #ffffff; color: #0f1115; }
+html[data-theme="dark"] .cabinet__mock { background: var(--surface); border-color: var(--line-strong); box-shadow: 0 30px 60px rgba(0, 0, 0, .35); }
+html[data-theme="dark"] .mock-row { background: var(--surface-2); border-color: var(--line); }
+html[data-theme="dark"] .mock-row__icon { background: var(--line-strong); color: var(--ink); }
+
+/* --- Модальные окна, выдвижная панель, подтверждения --- */
+html[data-theme="dark"] body.page--modal { background: #0f1115; }
+html[data-theme="dark"] .modal-stage::before { background: none; }
+html[data-theme="dark"] .modal-stage--auth { background-image: linear-gradient(rgba(15, 17, 21, .9), rgba(15, 17, 21, .96)), url('../img/auth-bg.jpg'); }
+html[data-theme="dark"] .modal-stage--finder { background-image: linear-gradient(rgba(15, 17, 21, .9), rgba(15, 17, 21, .96)), url('../img/finder-bg.jpg'); }
+html[data-theme="dark"] .modal__close,
+html[data-theme="dark"] .modal__icon { background: var(--surface-2); color: var(--ink); }
+html[data-theme="dark"] .modal__close:hover { background: #2a2e37; }
+html[data-theme="dark"] .auth-drawer__backdrop,
+html[data-theme="dark"] .confirm-overlay { background: rgba(8, 10, 14, .65); }
+html[data-theme="dark"] .auth-drawer__close { background: var(--surface-2); color: var(--ink); }
+html[data-theme="dark"] .auth-drawer__close:hover { background: #2a2e37; }
+
+/* --- Карточки и панели --- */
+html[data-theme="dark"] .app-header { background: var(--bg); }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .stats,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .filter__menu,
+html[data-theme="dark"] .table-card,
+html[data-theme="dark"] .form-card,
+html[data-theme="dark"] .preview-card,
+html[data-theme="dark"] .qr-card,
+html[data-theme="dark"] .order-card,
+html[data-theme="dark"] .order-panel,
+html[data-theme="dark"] .chat-list-card,
+html[data-theme="dark"] .chat-window,
+html[data-theme="dark"] .item-card,
+html[data-theme="dark"] .order-summary,
+html[data-theme="dark"] .checkout-card,
+html[data-theme="dark"] .choice,
+html[data-theme="dark"] .pickup-point,
+html[data-theme="dark"] .pay-card,
+html[data-theme="dark"] .account-panel,
+html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .auth-setup-card,
+html[data-theme="dark"] .legal-nav,
+html[data-theme="dark"] .legal-doc,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .confirm,
+html[data-theme="dark"] .auth-drawer__panel,
+html[data-theme="dark"] .feature-unavailable { background: var(--surface); }
+
+html[data-theme="dark"] .pill,
+html[data-theme="dark"] .chat-tab,
+html[data-theme="dark"] .order-card__pick,
+html[data-theme="dark"] .theme-tile,
+html[data-theme="dark"] .text-btn--line,
+html[data-theme="dark"] .photo-drop { background: var(--surface-2); }
+html[data-theme="dark"] .photo-drop { border-color: var(--line-strong); }
+html[data-theme="dark"] .photo-drop:hover { background: #2a2e37; border-color: var(--ink-3); }
+html[data-theme="dark"] .photo-drop__corner { border-color: var(--ink-3); }
+html[data-theme="dark"] .table-row--item:hover { background: #1d2128; }
+html[data-theme="dark"] .text-btn:hover { background: var(--bg-warm); }
+html[data-theme="dark"] .text-btn--line:hover { background: var(--surface-2); border-color: var(--ink-3); }
+html[data-theme="dark"] .pill:hover,
+html[data-theme="dark"] .chat-tab:hover,
+html[data-theme="dark"] .theme-tile:hover,
+html[data-theme="dark"] .choice:hover { border-color: var(--ink-3); }
+html[data-theme="dark"] .mail-card:hover { border-color: var(--ink-3); }
+html[data-theme="dark"] .setup-cancel:hover { background: #2a2e37; border-color: var(--ink-3); }
+
+/* --- Активные состояния (светлый акцент + тёмный текст) --- */
+html[data-theme="dark"] .pill.is-active,
+html[data-theme="dark"] .chat-tab.is-active,
+html[data-theme="dark"] .order-card.is-selected .order-card__pick { background: var(--ink); border-color: var(--ink); color: #0f1115; }
+html[data-theme="dark"] .pill.is-active,
+html[data-theme="dark"] .chat-tab.is-active,
+html[data-theme="dark"] .order-card.is-selected .order-card__pick,
+html[data-theme="dark"] .order-card__check,
+html[data-theme="dark"] .msg--out .msg__bubble,
+html[data-theme="dark"] .chat-composer__send,
+html[data-theme="dark"] .item-step__num,
+html[data-theme="dark"] .step-num,
+html[data-theme="dark"] .choice.is-selected .choice__radio,
+html[data-theme="dark"] .success-badge,
+html[data-theme="dark"] .profile-avatar,
+html[data-theme="dark"] .backup-badge,
+html[data-theme="dark"] .map-pin { color: #0f1115; }
+html[data-theme="dark"] .chat-composer__send:hover { background: #ffffff; }
+html[data-theme="dark"] .theme-tile__check { background: #0f1115; border-color: #3a3f48; color: #0f1115; }
+html[data-theme="dark"] .theme-tile.is-selected .theme-tile__check { background: var(--ink); border-color: var(--ink); }
+html[data-theme="dark"] .theme-tile__preview::before { background: #16161a; }
+html[data-theme="dark"] .theme-tile--dark .theme-tile__preview::before { background: #F7F6F2; }
+html[data-theme="dark"] .theme-tile--system .theme-tile__preview::before { background: linear-gradient(105deg, #16161a 0 50%, #F7F6F2 50% 100%); }
+html[data-theme="dark"] .choice__radio { background: #0f1115; border-color: #4e5156; }
+html[data-theme="dark"] .switch { background: #3a3f48; }
+html[data-theme="dark"] .switch[aria-checked="true"] { background: var(--ink); }
+html[data-theme="dark"] .switch[aria-checked="true"]::after { background: #0f1115; }
+
+/* --- Кабинет, заказ, QR, чаты --- */
+html[data-theme="dark"] .chat-item:hover { background: var(--surface-2); }
+html[data-theme="dark"] .chat-item.is-active { background: #262b34; }
+html[data-theme="dark"] .chat-item__avatar,
+html[data-theme="dark"] .chat-head__avatar { background: #2a2e37; }
+html[data-theme="dark"] .chat-info { background: var(--surface-2); }
+html[data-theme="dark"] .chat-list::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .chat-body::-webkit-scrollbar-thumb { background: #3a3f48; }
+html[data-theme="dark"] .msg--in .msg__bubble { background: var(--surface-2); color: var(--ink); }
+html[data-theme="dark"] .chat-closed { background: var(--surface-2); color: var(--ink-2); }
+html[data-theme="dark"] .chat-closed svg { color: var(--ink); }
+html[data-theme="dark"] .chat-finder-item,
+html[data-theme="dark"] .order-card__visual,
+html[data-theme="dark"] .order-summary__visual,
+html[data-theme="dark"] .qr-card__area,
+html[data-theme="dark"] .preview-card__qr,
+html[data-theme="dark"] .account-panel__icon,
+html[data-theme="dark"] .profile-avatar__cam,
+html[data-theme="dark"] .trust-pill,
+html[data-theme="dark"] .item-steps { background: var(--surface-2); }
+html[data-theme="dark"] .profile-avatar__cam { color: var(--ink); }
+
+/* --- Оформление заказа: карта пунктов выдачи --- */
+html[data-theme="dark"] .pickup-map { background: #18201c; }
+html[data-theme="dark"] .pickup-map::before {
+  background:
+    linear-gradient(90deg, transparent 0 18%, #3a443c 18% 21.5%, transparent 21.5% 58%, #3a443c 58% 61.5%, transparent 61.5%),
+    linear-gradient(0deg, transparent 0 40%, #3a443c 40% 45%, transparent 45% 78%, #3a443c 78% 83%, transparent 83%),
+    linear-gradient(28deg, transparent 0 62%, #3a443c 62% 66.5%, transparent 66.5%);
+  opacity: 1;
+}
+html[data-theme="dark"] .map-block { background: #24302a; }
+html[data-theme="dark"] .map-label { color: #7f8d84; }
+html[data-theme="dark"] .map-search { background: var(--surface-2); color: var(--ink-2); box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
+
+/* --- Профиль и безопасность --- */
+html[data-theme="dark"] .danger-callout { background: #241518; color: #f08b80; border: 1px solid #4a211e; }
+html[data-theme="dark"] .danger-callout__text { color: #c9877f; }
+html[data-theme="dark"] .danger-list li::before { background: var(--red); }
+html[data-theme="dark"] .secret-box__copy:hover { background: #2a2e37; }
+html[data-theme="dark"] .feature-badge { background: var(--surface-2); color: var(--ink-2); }
+
+/* --- Юридические страницы --- */
+html[data-theme="dark"] .legal-toc__link:hover { background: var(--surface-2); }
+html[data-theme="dark"] .legal-doc__body th { background: var(--surface-2); }

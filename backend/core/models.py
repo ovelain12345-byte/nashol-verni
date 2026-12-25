@@ -141,10 +141,10 @@ class SiteSettings(models.Model):
     )
     appearance_enabled = models.BooleanField(
         "Внешний вид доступен",
-        default=False,
+        default=True,
         help_text=(
-            "Выключено — блок «Внешний вид» (выбор темы) в профиле недоступен. "
-            "Включите, чтобы вернуть его."
+            "Включено по умолчанию — в профиле доступен выбор темы: светлая, тёмная "
+            "или системная. Выключите, чтобы скрыть блок «Внешний вид»."
         ),
     )
     updated_at = models.DateTimeField("Обновлено", auto_now=True)
