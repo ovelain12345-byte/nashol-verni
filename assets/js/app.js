@@ -1944,6 +1944,65 @@
       }
     }
 
+    /* Подтверждение возврата вещи: защита от случайного нажатия */
+    let returnConfirmEl = null;
+    let returnConfirmResolve = null;
+    let returnConfirmPreviousFocus = null;
+
+    function setupReturnConfirm() {
+      if (returnConfirmEl) return returnConfirmEl;
+      const overlay = document.createElement('div');
+      overlay.className = 'confirm-overlay';
+      overlay.hidden = true;
+      overlay.innerHTML = `
+        <div class="confirm" role="dialog" aria-modal="true" aria-labelledby="return-confirm-title" aria-describedby="return-confirm-text">
+          <h2 class="confirm__title" id="return-confirm-title">Отметить вещь возвращённой?</h2>
+          <p class="confirm__text" id="return-confirm-text">Чат с нашедшим закроется для новых сообщений. История переписки сохранится у вас и у нашедшего.</p>
+          <div class="confirm__actions">
+            <button class="btn btn--light" type="button" data-return-cancel>Отмена</button>
+            <button class="btn btn--dark" type="button" data-return-confirm>Да, вещь возвращена</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      returnConfirmEl = overlay;
+      overlay.addEventListener('click', (event) => {
+        if (event.target === overlay || event.target.closest('[data-return-cancel]')) {
+          closeReturnConfirm(false);
+        } else if (event.target.closest('[data-return-confirm]')) {
+          closeReturnConfirm(true);
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && returnConfirmEl && !returnConfirmEl.hidden) closeReturnConfirm(false);
+      });
+      return overlay;
+    }
+
+    function closeReturnConfirm(confirmed) {
+      if (!returnConfirmEl || returnConfirmEl.hidden) return;
+      returnConfirmEl.hidden = true;
+      document.body.classList.remove('confirm-open');
+      const resolve = returnConfirmResolve;
+      returnConfirmResolve = null;
+      if (resolve) resolve(confirmed);
+      if (returnConfirmPreviousFocus && document.contains(returnConfirmPreviousFocus)) {
+        returnConfirmPreviousFocus.focus({ preventScroll: true });
+      }
+      returnConfirmPreviousFocus = null;
+    }
+
+    function askReturnConfirm() {
+      return new Promise((resolve) => {
+        const overlay = setupReturnConfirm();
+        returnConfirmResolve = resolve;
+        returnConfirmPreviousFocus = document.activeElement;
+        overlay.hidden = false;
+        document.body.classList.add('confirm-open');
+        const cancelBtn = overlay.querySelector('[data-return-cancel]');
+        if (cancelBtn) cancelBtn.focus({ preventScroll: true });
+      });
+    }
+
     listEl.addEventListener('click', async (event) => {
       const item = event.target.closest('[data-chat-id]');
       if (!item) return;
@@ -1964,20 +2023,29 @@
     windowEl.addEventListener('click', async (event) => {
       const returnBtn = event.target.closest('[data-return-item]');
       if (!returnBtn || !activeId) return;
+      event.preventDefault();
+
+      const targetId = activeId;
+      const confirmed = await askReturnConfirm();
+      if (!confirmed) return;
+      if (activeDetail && activeDetail.id === targetId && activeDetail.status === 'returned') return;
+
       returnBtn.disabled = true;
-      const result = await apiRequest(`/api/chats/${encodeURIComponent(activeId)}/return/`, { method: 'POST', body: {} });
+      const result = await apiRequest(`/api/chats/${encodeURIComponent(targetId)}/return/`, { method: 'POST', body: {} });
       if (!result.available || !result.ok || !result.data || !result.data.ok) {
         returnBtn.disabled = false;
         toast((result.data && result.data.message) || 'Не удалось отметить возврат');
         return;
       }
-      const chat = chats.find((c) => c.id === activeId);
+      const chat = chats.find((c) => c.id === targetId);
       if (chat) chat.status = 'returned';
-      setActiveTab('returned');
-      await loadList();
-      ensureActive();
-      renderList();
-      await loadDetail(activeId);
+      if (activeId === targetId) {
+        setActiveTab('returned');
+        await loadList();
+        ensureActive();
+        renderList();
+        await loadDetail(activeId);
+      }
       toast('Вещь отмечена как возвращённая');
     });
 
