@@ -684,7 +684,10 @@ select.field__control { appearance: none; -webkit-appearance: none; cursor: poin
 .order-panel { position: sticky; bottom: 16px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 80px; margin-top: 34px; padding: 14px 20px 14px 30px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 18px 44px rgba(22, 22, 26, .08); }
 .order-panel__title { font-size: 16px; font-weight: 600; }
 .order-panel__sub { margin-top: 3px; font-size: 13px; color: var(--ink-2); }
+.order-panel__note { margin-top: 6px; max-width: 430px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
 .order-panel .btn { height: 52px; min-width: 240px; border-radius: 10px; }
+.order-panel .btn:disabled { opacity: .5; cursor: not-allowed; }
+html[data-theme="dark"] .order-panel .btn:disabled { opacity: .38; }
 .order-note { margin-top: 16px; font-size: 12px; color: var(--ink-3); text-align: center; }
 
 /* --- Чаты --- */

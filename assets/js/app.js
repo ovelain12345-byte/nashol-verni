@@ -1419,6 +1419,9 @@
     if (cards[0]) select(cards[0]);
     if (continueBtn) {
       continueBtn.addEventListener('click', () => {
+        // Пока заказ бирок отключён, кнопка в разметке disabled; проверка
+        // защищает и от снятия атрибута через инструменты разработчика.
+        if (continueBtn.disabled) return;
         const card = selectedCard || cards[0];
         if (!card) return;
         const order = getOrder();
@@ -1427,6 +1430,9 @@
         order.itemName = item ? item.name : '';
         order.paid = false;
         order.number = '000124';
+        // Пропуск в оформление: без него checkout/payment/order-success
+        // вернут на страницу выбора бирки.
+        order.checkoutAllowed = true;
         saveOrder(order);
         go('checkout-courier.html');
       });
@@ -1466,6 +1472,16 @@
   }
   function saveOrder(order) { store.set('order', order); }
 
+  /* Оформление доступно только после нажатия «Продолжить» на order-tag.
+     Пока кнопка «Продолжить» отключена, прямые адреса checkout-*,
+     payment-* и order-success возвращают на выбор бирки — купить нельзя. */
+  function orderAccessBlocked(requirePaid) {
+    const order = getOrder();
+    if (order.checkoutAllowed && (!requirePaid || order.paid)) return false;
+    go('order-tag.html' + (order.itemId ? '?id=' + encodeURIComponent(order.itemId) : ''));
+    return true;
+  }
+
   function productVisual(id) {
     const product = PRODUCTS[id] || PRODUCTS.metal;
     if (product.visual === 'bt') return `<span class="device-visual">${LOGO_MARK_HTML}</span>`;
@@ -1495,6 +1511,7 @@
     const mode = modeEl.dataset.checkoutMode === 'pickup' ? 'pickup' : 'courier';
     const form = $('form[data-form="checkout"]');
     if (!form) return;
+    if (orderAccessBlocked(false)) return;
     const user = getUser();
     let order = getOrder();
     order.delivery = mode;
@@ -1644,6 +1661,7 @@
   function initPayment() {
     const rootEl = $('[data-payment-page]');
     if (!rootEl) return;
+    if (orderAccessBlocked(false)) return;
     const kind = rootEl.dataset.paymentPage;
     const summary = renderOrderSummary();
     const order = summary.order;
@@ -1738,6 +1756,7 @@
   function initOrderSuccess() {
     const rootEl = $('[data-order-success]');
     if (!rootEl) return;
+    if (orderAccessBlocked(true)) return;
     const { order, product } = renderOrderSummary();
     const numberEl = $('[data-success-number]', rootEl);
     const emailEl = $('[data-success-email]', rootEl);

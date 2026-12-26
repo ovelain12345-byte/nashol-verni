@@ -599,6 +599,11 @@ const orderCards = PRODUCTS_BUILD.map((p) => `
     </div>
   </article>`).join('');
 
+/* Заказ бирок пока не запущен: кнопка «Продолжить» отключена, а прямые
+   ссылки на checkout/payment/order-success возвращают на выбор бирки.
+   Чтобы включить покупку — поставьте true и пересоберите HTML. */
+const ORDERING_ENABLED = false;
+
 writeFileSync(join(root, 'order-tag.html'), page({
   title: 'Заказать бирку — нашёл — верни',
   bodyClass: 'page--app',
@@ -616,8 +621,9 @@ writeFileSync(join(root, 'order-tag.html'), page({
       <div>
         <div class="order-panel__title" data-order-selected>Выбрано: Металлическая</div>
         <div class="order-panel__sub">Для вещи «<span data-order-item>…</span>»</div>
+        ${ORDERING_ENABLED ? '' : '<div class="order-panel__note" id="order-unavailable-note">Оформление заказа пока недоступно — покупка бирок скоро появится.</div>'}
       </div>
-      <button class="btn btn--dark" type="button" data-order-continue>Продолжить</button>
+      <button class="btn btn--dark" type="button" data-order-continue${ORDERING_ENABLED ? '' : ' disabled aria-disabled="true" aria-describedby="order-unavailable-note" title="Оформление заказа пока недоступно"'}>Продолжить</button>
     </div>
   </div>
 </main>`,
