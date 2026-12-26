@@ -32,6 +32,9 @@ RUN cd /app/backend && python manage.py collectstatic --noinput --clear
 
 # --- Веб-приложение ---
 FROM base AS web
+# Статика кладётся и в web: при деплое за общим edge-Caddy (без своего Caddy)
+# /assets/ отдаёт Django из STATIC_ROOT (наши assets + admin CSS/JS).
+COPY --from=static /app/backend/staticfiles /app/backend/staticfiles
 USER app
 WORKDIR /app/backend
 EXPOSE 8000

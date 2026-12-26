@@ -263,7 +263,8 @@ cd backend
 Проект обёрнут в Docker Compose: **`caddy`** (HTTPS Let's Encrypt, `/assets/`, reverse proxy) + **`web`** (Gunicorn/Django) + **`db`** (PostgreSQL 16). Наружу открываются только 80/443; миграции и создание первого администратора выполняются автоматически при старте.
 
 - `Dockerfile` — multi-stage: `base` → `static` (`collectstatic`) → `web` (Gunicorn) / `caddy` (Caddy + статика).
-- `docker-compose.yml` — сервисы, healthcheck'и, volumes, логи, `.env`.
+- `docker-compose.yml` — отдельный сервер: Caddy (80/443, HTTPS) + web + db, healthcheck'и, volumes, логи, `.env`.
+- `docker-compose.edge.yml` — вариант для сервера с уже работающим общим `edge-caddy` (порты 80/443 заняты): только `db` + `web` в сети `web` (алиас `nashol-web`), статику отдаёт Django, сайт добавляется в edge файлом `deploy/edge/nashol.caddy`.
 - `deploy/entrypoint.sh` — ожидание БД, `migrate`, `ensure_superuser`, запуск Gunicorn.
 - `deploy/Caddyfile` — домен `нашел-верни.рф` (punycode `xn----7sbhkcsrng3a6f.xn--p1ai`), автоматический HTTPS, раздача `/assets/*`, HSTS и базовые security-заголовки.
 - `.env.example` — шаблон прод-окружения: домен, `ACME_EMAIL`, `DJANGO_SECRET_KEY`, пароль БД, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, первый админ, `APP_DOMAIN=:80` для временной проверки по IP.

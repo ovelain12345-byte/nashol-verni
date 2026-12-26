@@ -1,0 +1,37 @@
+# Сайт «нашёл — верни» для общего edge-caddy на сервере.
+#
+# Куда положить: ~/edge/sites/nashol.caddy (рядом с fridota.caddy, prodclub.caddy и др.;
+# Caddyfile edge-контейнера делает `import sites/*.caddy`).
+#
+# Наш web-контейнер (docker-compose.edge.yml) подключён к внешней сети `web`
+# с алиасом `nashol-web`; TLS и сертификат Let's Encrypt для домена выпускает edge-caddy.
+#
+# После добавления/изменения файла:
+#   docker exec edge-caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+#   docker exec edge-caddy caddy reload   --config /etc/caddy/Caddyfile --adapter caddyfile
+#   docker logs --tail=50 edge-caddy
+#
+# A-запись домена должна указывать на IP сервера — иначе ACME не выпустит сертификат.
+
+xn----7sbhkcsrng3a6f.xn--p1ai {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy nashol-web:8000 {
+		# Реальный IP посетителя (Django его не использует, но пригодится в логах).
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+# www.нашел-верни.рф — если добавишь A/CNAME на этот же сервер, раскомментируй блок
+# и перезагрузи edge-caddy (не забудь www в DJANGO_ALLOWED_HOSTS/CSRF в .env):
+#
+# www.xn----7sbhkcsrng3a6f.xn--p1ai {
+# 	redir https://xn----7sbhkcsrng3a6f.xn--p1ai{uri} permanent
+# }

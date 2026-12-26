@@ -1,0 +1,76 @@
+# Вариант для сервера, где 80/443 уже заняты общим reverse-proxy (edge-caddy).
+# Наш Caddy не запускается и порты не публикуются: TLS и домен обслуживает
+# существующий edge-caddy, он проксирует домен на nashol-web:8000 (см.
+# deploy/edge/nashol.caddy). Статику /assets/ в этом режиме отдаёт Django
+# из STATIC_ROOT (она уже собрана в образе web).
+#
+# Запуск из корня проекта:
+#   docker compose -f docker-compose.edge.yml up -d --build
+name: nashol-verni
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nashol_verni}
+      POSTGRES_USER: ${POSTGRES_USER:-nashol}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Задайте POSTGRES_PASSWORD в .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+    logging: *default-logging
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-nashol_verni}
+      POSTGRES_USER: ${POSTGRES_USER:-nashol}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Задайте POSTGRES_PASSWORD в .env}
+      DJANGO_DEBUG: "0"
+      DJANGO_USE_TZ: "1"
+      DJANGO_TIME_ZONE: ${DJANGO_TIME_ZONE:-Europe/Moscow}
+      # Статику отдаёт Django из STATIC_ROOT; для этого DEBUG=0.
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+    networks:
+      default: {}
+      web:
+        aliases:
+          - nashol-web
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/auth/me/', timeout=4).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 25s
+    logging: *default-logging
+
+networks:
+  # Общая сеть, в которой живёт edge-caddy (docker network ls → web).
+  web:
+    external: true
+
+volumes:
+  postgres_data:

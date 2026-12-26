@@ -175,6 +175,58 @@ curl -s https://xn----7sbhkcsrng3a6f.xn--p1ai/api/auth/me/
 В браузере: главная с анимациями → «Создать QR-код» → регистрация → форма вещи → QR;
 проверьте «Войти» / «Кабинет», страницу `/offer.html`, админку и загрузку `/assets/...` (должны отдаваться Caddy).
 
+## Вариант для сервера с общим edge-Caddy
+
+Если на сервере уже работает общий reverse-proxy на 80/443 (контейнер `edge-caddy` с сайтами
+`fridota`, `prodclub`, `newera` и т. п.), **свой Caddy запускать нельзя** — порты заняты.
+Для этого есть отдельный файл [`docker-compose.edge.yml`](../docker-compose.edge.yml):
+
+- запускаются только `db` и `web`; порты наружу не публикуются;
+- `web` подключается к внешней Docker-сети `web` с алиасом **`nashol-web`**;
+- статику `/assets/` (наши assets + admin CSS/JS) отдаёт Django из `STATIC_ROOT` — она уже
+  собрана в образе `web`;
+- TLS, сертификат и домен обслуживает существующий `edge-caddy`, он проксирует наш домен
+  на `nashol-web:8000`;
+- в `edge-caddy` добавляется один файл сайта — [`deploy/edge/nashol.caddy`](edge/nashol.caddy).
+
+Порядок (пример для `/home/adminmg/nashol-verni` и `/home/adminmg/edge`):
+
+```bash
+cd /home/adminmg/nashol-verni
+
+# .env такой же, как в обычном деплое; APP_DOMAIN/ACME_EMAIL нужны для Django,
+# но Caddy у нас свой не запускается — сертификат выпускает edge.
+cp .env.example .env && chmod 600 .env   # заполнить секреты/админа/домен
+
+# 1. Поднимаем БД и web (без своего Caddy)
+docker compose -f docker-compose.edge.yml up -d --build
+docker compose -f docker-compose.edge.yml ps
+
+# 2. Добавляем сайт в общий edge-caddy
+cp deploy/edge/nashol.caddy /home/adminmg/edge/sites/nashol.caddy
+
+# 3. Проверяем конфиг edge и перезагружаем его БЕЗ рестарта (другие сайты не прерываются)
+docker exec edge-caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+docker logs --tail=60 edge-caddy
+```
+
+Проверить, что `edge-caddy` видит наш контейнер в сети `web`:
+
+```bash
+docker exec edge-caddy wget -qO- --header='Host: xn----7sbhkcsrng3a6f.xn--p1ai' \
+  http://nashol-web:8000/api/auth/me/
+# ожидается {"authenticated": false, "features": ...}
+```
+
+Дальше — то же самое: A-запись `нашел-верни.рф` → IP сервера, edge-caddy сам выпускает
+сертификат; после появления DNS при необходимости перезагрузите edge:
+`docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile`.
+Проверка по IP через `APP_DOMAIN=:80` в этом варианте не используется — 80/443 заняты edge.
+
+Обновление: `git pull` / загрузка новой версии, затем `docker compose -f docker-compose.edge.yml up -d --build`.
+Файл `deploy/edge/nashol.caddy` при изменении снова копируется в `~/edge/sites/` и edge перезагружается.
+
 ## Проверка по IP, пока нет домена (временно, без HTTPS)
 
 Если нужно проверить сайт до настройки DNS:
