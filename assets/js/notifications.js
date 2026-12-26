@@ -46,6 +46,16 @@
     }
   }
 
+  /* Открытая переписка, которую пользователь видит прямо сейчас.
+     app.js выставляет data-nv-visible-chat на страницах чатов: на ПК это
+     активный чат, на телефоне — только открытый чат (не список). Для такого
+     чата карточки и звук не показываем: сообщения и так видны в окне. */
+  function isChatVisible(chatId) {
+    if (document.hidden || !document.body || !document.body.dataset) return false;
+    const visibleId = Number(document.body.dataset.nvVisibleChat || 0);
+    return visibleId > 0 && Number(chatId) === visibleId;
+  }
+
   function readBaseline() {
     try {
       const raw = window.localStorage.getItem(STATUS_KEY);
@@ -367,6 +377,7 @@
   /* ------------------------------------------------------------------ */
   function notifyMessage(message) {
     if (!prefEnabled('messages')) return false;
+    if (isChatVisible(message.chat_id)) return false;
     const itemName = message.item_name || 'Вещь';
     let title;
     let text;
@@ -388,6 +399,7 @@
 
   function notifyChatStatus(chat) {
     if (!prefEnabled('status')) return false;
+    if (isChatVisible(chat.id)) return false;
     const itemName = (chat.item && chat.item.name) || 'Вещь';
     const label = chat.status_label || chat.status || '';
     const isReturned = chat.status === 'returned';

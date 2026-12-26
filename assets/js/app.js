@@ -2158,6 +2158,7 @@
     function setChatOpen(open) {
       if (!layoutEl) return;
       layoutEl.classList.toggle('is-chat-open', !!open);
+      syncVisibleChat();
     }
     function scrollToChats() {
       if (!layoutEl) return;
@@ -2178,6 +2179,23 @@
     let lastMessageId = 0;
     let detailBusy = false;
     let listBusy = false;
+
+    /* Сообщаем модулю уведомлений, переписку какого чата пользователь
+       реально видит прямо сейчас: на ПК это активный чат, на телефоне —
+       только открытый чат (в списке чатов переписки не видно). Для такого
+       чата всплывающие карточки и звук не показываем — человек и так видит
+       сообщения в открытом окне. */
+    function syncVisibleChat() {
+      if (!document.body) return;
+      const isMobile = !!(mobileChatQuery && mobileChatQuery.matches);
+      const windowOpen = !isMobile || !!(layoutEl && layoutEl.classList.contains('is-chat-open'));
+      const detailMatches = !!activeId && (!activeDetail || activeDetail.id === activeId);
+      if (windowOpen && detailMatches) {
+        document.body.dataset.nvVisibleChat = String(activeId);
+      } else {
+        delete document.body.dataset.nvVisibleChat;
+      }
+    }
 
     const setWindowMessage = (html) => { windowEl.innerHTML = `<div class="chat-empty">${html}</div>`; };
 
@@ -2252,6 +2270,7 @@
 
     function renderWindow() {
       if (!activeDetail) {
+        syncVisibleChat();
         const emptyText = chats.length
           ? 'Выберите чат слева, чтобы открыть переписку.'
           : (isFinder
@@ -2314,6 +2333,7 @@
         ${footer}`;
       scrollToBottom();
       lastMessageId = (chat.messages || []).reduce((max, m) => Math.max(max, m.id || 0), 0);
+      syncVisibleChat();
     }
 
     async function loadList() {
@@ -2491,6 +2511,7 @@
       if (!tab) return;
       setActiveTab(tab.dataset.tab);
       ensureActive();
+      syncVisibleChat();
       renderList();
       await loadDetail(activeId);
     });
@@ -2586,8 +2607,11 @@
     window.setInterval(pollActive, DETAIL_POLL_MS);
     window.setInterval(pollList, LIST_POLL_MS);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) { pollActive(); pollList(); }
+      if (!document.hidden) { syncVisibleChat(); pollActive(); pollList(); }
     });
+    if (mobileChatQuery && mobileChatQuery.addEventListener) {
+      mobileChatQuery.addEventListener('change', syncVisibleChat);
+    }
   }
 
   /* ---------------------------------------------------------------------
