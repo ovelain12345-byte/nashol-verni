@@ -7,6 +7,7 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,13 +28,23 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
-SECRET_KEY = os.getenv(
-    "DJANGO_SECRET_KEY",
-    "dev-insecure-secret-key-change-me-in-production",
-)
+DEFAULT_INSECURE_SECRET_KEY = "dev-insecure-secret-key-change-me-in-production"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", DEFAULT_INSECURE_SECRET_KEY)
 DEBUG = env_bool("DJANGO_DEBUG", True)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "")
+
+# В продакшене (DJANGO_DEBUG=0) не даём запуститься с дефолтным/коротким ключом.
+if not DEBUG and (
+    not SECRET_KEY
+    or SECRET_KEY == DEFAULT_INSECURE_SECRET_KEY
+    or SECRET_KEY.startswith("CHANGE_ME")
+    or len(SECRET_KEY) < 32
+):
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY не задан или слишком простой. "
+        "Сгенерируйте ключ: openssl rand -base64 48 — и пропишите его в .env."
+    )
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -132,6 +143,16 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False  # JS читает csrftoken для запросов к API
 X_FRAME_OPTIONS = "DENY"
+
+# Работа за reverse-proxy (Caddy в Docker): доверяем X-Forwarded-Proto,
+# чтобы Django считал HTTPS-запросы защищёнными (нужно для Secure-cookie и CSRF).
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# В продакшене (DEBUG=0) cookie сессии и CSRF — только по HTTPS.
+# Для локальной проверки по HTTP/IP можно выставить DJANGO_SECURE_COOKIES=0.
+SECURE_COOKIES = env_bool("DJANGO_SECURE_COOKIES", not DEBUG)
+SESSION_COOKIE_SECURE = SECURE_COOKIES
+CSRF_COOKIE_SECURE = SECURE_COOKIES
 
 # Письма (пока используется консольный бэкенд; понадобится для подтверждения почты)
 EMAIL_BACKEND = os.getenv(

@@ -1,0 +1,49 @@
+# Caddy для «нашёл — верни».
+#
+# APP_DOMAIN по умолчанию — «нашел-верни.рф» в punycode:
+#   нашел-верни.рф        = xn----7sbhkcsrng3a6f.xn--p1ai
+#   www.нашел-верни.рф    = www.xn----7sbhkcsrng3a6f.xn--p1ai
+#
+# Для обычного деплоя APP_DOMAIN задаётся в .env (см. .env.example).
+# HTTPS-сертификат Let's Encrypt Caddy выпустит и будет продлевать сам,
+# как только A-запись домена будет указывать на IP сервера.
+#
+# Временно проверить сайт по IP без домена/HTTPS:
+#   APP_DOMAIN=:80  (в .env; не забудьте DJANGO_ALLOWED_HOSTS/CSRF и
+#   DJANGO_SECURE_COOKIES=0 — подробности в deploy/README.md).
+
+{
+	email {$ACME_EMAIL:admin@example.com}
+}
+
+{$APP_DOMAIN:xn----7sbhkcsrng3a6f.xn--p1ai} {
+	encode zstd gzip
+	root * /srv
+
+	# Статика (наши assets + admin CSS/JS) собирается в static-стадии
+	# Dockerfile (collectstatic) и лежит в /srv/assets.
+	handle /assets/* {
+		file_server
+		header Cache-Control "public, max-age=604800"
+	}
+
+	# Всё остальное — Django/Gunicorn: HTML-страницы, API, /admin/.
+	handle {
+		reverse_proxy web:8000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# Если позже подключишь www.нашел-верни.рф (A/CNAME на тот же сервер),
+# раскомментируй блок ниже и перезапусти Caddy: docker compose restart caddy
+# (и добавь www в DJANGO_ALLOWED_HOSTS / DJANGO_CSRF_TRUSTED_ORIGINS в .env).
+#
+# www.{$APP_DOMAIN:xn----7sbhkcsrng3a6f.xn--p1ai} {
+# 	redir https://{$APP_DOMAIN:xn----7sbhkcsrng3a6f.xn--p1ai}{uri} permanent
+# }

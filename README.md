@@ -1,7 +1,8 @@
-# «нашёл — верни» — статический прототип
+# «нашёл — верни» — сайт, бэкенд и деплой
 
-Статический сайт по макету Figma (файл `fscKEk4IuKW1nq2dv2FsNc`, страница `Page 1`).
-Чистые HTML + CSS + JS, без сборщиков и зависимостей. Шрифт Inter лежит локально.
+Фронтенд — HTML + CSS + JS (без фронтенд-фреймворков), бэкенд — Django + PostgreSQL.
+Главная — анимированный лендинг из `tools/landing/index.html`; остальные страницы собираются `tools/build.mjs`.
+Для продакшена проект обёрнут в Docker Compose (Caddy + Gunicorn + PostgreSQL), см. [`deploy/README.md`](deploy/README.md).
 
 ## Как открыть
 
@@ -255,7 +256,30 @@ cd backend
 - Фотографии вещей и профиля хранятся как data URL в текстовом поле (без файлового хранилища и без Pillow-валидации).
 - Заказы бирок, оплата и чекаут остаются локальным сценарием в `localStorage`; привязаны к реальной вещи (id и название подтягиваются из API).
 - Статус QR-кода (`Активен/Отключён`) есть в модели и API, но переключателя в интерфейсе пока нет.
-- В продакшене статику и медиа лучше отдавать через nginx/WhiteNoise, включить HTTPS-флаги cookie, `DJANGO_DEBUG=0` и `DJANGO_USE_TZ=1`.
+- В продакшене статику отдаёт Caddy (собранная `collectstatic`), HTTPS — он же; см. раздел ниже и [`deploy/README.md`](deploy/README.md). Медиа-файлов нет: фото вещей/профиля хранятся как data URL.
+
+## Деплой в Docker (прод)
+
+Проект обёрнут в Docker Compose: **`caddy`** (HTTPS Let's Encrypt, `/assets/`, reverse proxy) + **`web`** (Gunicorn/Django) + **`db`** (PostgreSQL 16). Наружу открываются только 80/443; миграции и создание первого администратора выполняются автоматически при старте.
+
+- `Dockerfile` — multi-stage: `base` → `static` (`collectstatic`) → `web` (Gunicorn) / `caddy` (Caddy + статика).
+- `docker-compose.yml` — сервисы, healthcheck'и, volumes, логи, `.env`.
+- `deploy/entrypoint.sh` — ожидание БД, `migrate`, `ensure_superuser`, запуск Gunicorn.
+- `deploy/Caddyfile` — домен `нашел-верни.рф` (punycode `xn----7sbhkcsrng3a6f.xn--p1ai`), автоматический HTTPS, раздача `/assets/*`, HSTS и базовые security-заголовки.
+- `.env.example` — шаблон прод-окружения: домен, `ACME_EMAIL`, `DJANGO_SECRET_KEY`, пароль БД, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, первый админ, `APP_DOMAIN=:80` для временной проверки по IP.
+- `deploy/README.md` — пошаговая инструкция: DNS (A-запись `нашел-верни.рф` → IP сервера), установка Docker, первый деплой, обновления, бэкапы, диагностика, проверка без домена.
+
+Коротко на сервере (после того как A-запись домена указывает на IP):
+
+```bash
+cd /opt/nashol-verni
+cp .env.example .env && chmod 600 .env   # вписать секреты, ACME_EMAIL, админа
+docker compose up -d --build
+docker compose ps
+docker compose logs -f caddy             # ожидаем выпуск сертификата
+```
+
+Пока IP сервера не вписан в DNS, домен не откроется и сертификат не выпустится — это не ошибка сборки; подробности и вариант проверки по IP (`APP_DOMAIN=:80`) — в [`deploy/README.md`](deploy/README.md).
 
 ## Сборка
 

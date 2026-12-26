@@ -1,0 +1,20 @@
+# Git / окружение разработчика
+.git
+.gitignore
+.venv
+.env
+.env.*
+backend/.env
+backend/.pgdata
+backend/pg.log
+backend/staticfiles
+
+# Python-мусор
+__pycache__/
+*.py[cod]
+*.log
+
+# Не нужны внутри образа
+tools/
+README.md
+backups/
