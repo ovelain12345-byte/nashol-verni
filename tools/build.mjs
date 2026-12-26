@@ -1006,6 +1006,7 @@ writeFileSync(join(root, 'profile-settings.html'), page({
             <div class="notify-row"><span>О новых сообщениях<small>Звук и всплывающее уведомление</small></span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления о новых сообщениях" data-notify="messages"></button></div>
             <div class="notify-row"><span>Об изменении статуса вещей<small>Возврат, статус в работе, QR-код</small></span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления об изменении статуса вещей" data-notify="status"></button></div>
           </div>
+          <button class="settings-link-row settings-link-row--button" type="button" data-sound-test><span>Проверить звук уведомлений</span><span>Проверить</span></button>
         </section>
         <section class="settings-card settings-card--right settings-card--account" data-reveal style="--reveal-delay:.18s">
           <h2 class="settings-title">${IN.trash} Аккаунт</h2>

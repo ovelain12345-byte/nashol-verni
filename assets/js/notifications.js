@@ -19,6 +19,7 @@
   const ICONS = {
     messages: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11H9.5L4.5 20V5.5Z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>',
     status: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.35-5.65"/><path d="M20 4v4h-4"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.2 6.5a8 8 0 0 1 0 11"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>',
   };
 
@@ -73,61 +74,228 @@
     } catch (e) { /* аудио недоступно */ }
   });
 
+  const soundQueue = [];
+  let soundPlaying = false;
   let audioUnlocked = false;
-  function unlockAudio() {
-    if (audioUnlocked) return;
-    audioUnlocked = true;
-    Object.keys(audio).forEach((kind) => {
-      const el = audio[kind];
-      if (!el) return;
+  let unlocking = false;
+  let pendingConfirm = false;
+  let pendingSounds = [];
+  let soundPrompt = null;
+  let promptDismissed = false;
+
+  /* ------------------------------------------------------------------ */
+  /* Если браузер заблокировал автозапуск звука (свежая страница без     */
+  /* клика/касания), показываем карточку «Включить» и не теряем сигнал:  */
+  /* после первого же жеста звук включается, а пропущенный звук играет.  */
+  /* ------------------------------------------------------------------ */
+  function hideSoundPrompt() {
+    if (soundPrompt && soundPrompt.parentNode) soundPrompt.remove();
+    soundPrompt = null;
+  }
+
+  function showSoundPrompt() {
+    if (promptDismissed) return;
+    if (!prefEnabled('messages') && !prefEnabled('status')) return;
+    if (soundPrompt && document.body.contains(soundPrompt)) return;
+    const box = ensureStack();
+    soundPrompt = document.createElement('div');
+    soundPrompt.className = 'nv-sound-prompt';
+    soundPrompt.setAttribute('role', 'status');
+    soundPrompt.innerHTML = '<span class="nv-sound-prompt__icon">' + ICONS.sound + '</span>'
+      + '<div class="nv-sound-prompt__body">'
+      + '<div class="nv-sound-prompt__title">Звук уведомлений заглушён</div>'
+      + '<div class="nv-sound-prompt__text">Нажмите «Включить», чтобы слышать уведомления.</div>'
+      + '</div>'
+      + '<button class="nv-sound-prompt__btn" type="button" data-sound-enable>Включить</button>'
+      + '<button class="nv-sound-prompt__close" type="button" aria-label="Закрыть">' + ICONS.close + '</button>';
+    box.prepend(soundPrompt);
+    const enableBtn = soundPrompt.querySelector('[data-sound-enable]');
+    if (enableBtn) {
+      enableBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        promptDismissed = false;
+        pendingConfirm = false;
+        // Пробуем проиграть пропущенный сигнал сразу в обработчике клика —
+        // так звук гарантированно разрешён и в Chrome, и в Safari на iPhone.
+        if (!flushPendingNow()) unlockAudio(true);
+      });
+    }
+    const closeBtn = soundPrompt.querySelector('.nv-sound-prompt__close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        promptDismissed = true;
+        hideSoundPrompt();
+      });
+    }
+  }
+
+  function replayPending() {
+    const kinds = pendingSounds.splice(0, pendingSounds.length);
+    kinds.forEach((kind) => {
+      if (prefEnabled(kind)) soundQueue.push(kind);
+    });
+    if (!soundQueue.length && pendingConfirm) soundQueue.push('messages');
+    pendingConfirm = false;
+    if (soundQueue.length) drainSounds();
+  }
+
+  // Прямое воспроизведение пропущенного сигнала внутри жеста пользователя.
+  // Возвращает true, если звук поставлен в очередь (и, значит, уже играет
+  // или пытается заиграть без «muted»-разблокировки).
+  function flushPendingNow() {
+    if (audioUnlocked || soundPlaying) return false;
+    const kinds = pendingSounds.splice(0, pendingSounds.length);
+    soundQueue.length = 0;
+    kinds.forEach((kind) => {
+      if (prefEnabled(kind) || pendingConfirm) soundQueue.push(kind);
+    });
+    if (!soundQueue.length && pendingConfirm) soundQueue.push('messages');
+    pendingConfirm = false;
+    if (!soundQueue.length) return false;
+    drainSounds();
+    return true;
+  }
+
+  function unlockAudio(confirm = false) {
+    if (confirm) pendingConfirm = true;
+    if (audioUnlocked) {
+      hideSoundPrompt();
+      replayPending();
+      return;
+    }
+    if (unlocking) return;
+    if (soundPlaying) return; // текущий сигнал сам разблокирует звук по завершении
+    const els = Object.keys(audio).map((kind) => audio[kind]).filter(Boolean);
+    if (!els.length) {
+      audioUnlocked = true;
+      hideSoundPrompt();
+      replayPending();
+      return;
+    }
+    unlocking = true;
+    let anyOk = false;
+    const attempts = els.map((el) => new Promise((resolve) => {
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        if (ok) anyOk = true;
+        resolve();
+      };
       try {
         el.muted = true;
         const attempt = el.play();
         if (attempt && attempt.then) {
           attempt.then(() => {
-            el.pause();
-            el.currentTime = 0;
-            el.muted = false;
-          }).catch(() => { el.muted = false; });
+            try { el.pause(); el.currentTime = 0; el.muted = false; } catch (e) { /* ignore */ }
+            finish(true);
+          }).catch(() => {
+            try { el.muted = false; } catch (e) { /* ignore */ }
+            finish(false);
+          });
         } else {
-          el.pause();
-          el.currentTime = 0;
-          el.muted = false;
+          try { el.pause(); el.currentTime = 0; el.muted = false; } catch (e) { /* ignore */ }
+          finish(true);
         }
       } catch (e) {
         try { el.muted = false; } catch (err) { /* ignore */ }
+        finish(false);
+      }
+    }));
+    Promise.all(attempts).then(() => {
+      unlocking = false;
+      if (anyOk) {
+        audioUnlocked = true;
+        hideSoundPrompt();
+        replayPending();
       }
     });
   }
-  ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
-    window.addEventListener(eventName, unlockAudio, { capture: true, passive: true, once: true });
+
+  // Любой жест пользователя (клик, тап, клавиша, прокрутка) снимает блокировку.
+  // Если звук уже был заглушён и ждёт разрешения — проигрываем его прямо в жесте.
+  function onFirstGesture() {
+    if (audioUnlocked || soundPlaying) return;
+    if (flushPendingNow()) return;
+    unlockAudio(false);
+  }
+  ['keydown', 'click', 'wheel', 'scroll'].forEach((eventName) => {
+    window.addEventListener(eventName, onFirstGesture, { passive: true });
   });
 
-  const soundQueue = [];
-  let soundPlaying = false;
-  function enqueueSound(kind) {
-    if (!prefEnabled(kind)) return;
+  function enqueueSound(kind, force = false) {
+    if (!force && !prefEnabled(kind)) return;
+    if (!audio[kind] && !force) return;
     soundQueue.push(kind);
     drainSounds();
   }
+
   function drainSounds() {
     if (soundPlaying) return;
     const kind = soundQueue.shift();
     if (!kind) return;
-    soundPlaying = true;
     const el = audio[kind];
-    if (el) {
-      try {
-        el.currentTime = 0;
-        const attempt = el.play();
-        if (attempt && attempt.catch) attempt.catch(() => {});
-      } catch (e) { /* автозапуск может быть запрещён до первого клика */ }
-    }
-    window.setTimeout(() => {
+    if (!el) { drainSounds(); return; }
+    soundPlaying = true;
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
       soundPlaying = false;
-      drainSounds();
-    }, 720);
+      if (ok) {
+        audioUnlocked = true;
+        hideSoundPrompt();
+        window.setTimeout(drainSounds, 720);
+      } else {
+        if (!pendingSounds.includes(kind)) pendingSounds.push(kind);
+        soundQueue.splice(0, soundQueue.length).forEach((rest) => {
+          if (!pendingSounds.includes(rest)) pendingSounds.push(rest);
+        });
+        showSoundPrompt();
+        window.setTimeout(drainSounds, 200);
+      }
+    };
+    try {
+      el.currentTime = 0;
+      const attempt = el.play();
+      if (attempt && attempt.then) {
+        attempt.then(() => finish(true)).catch((err) => {
+          if (err && err.name === 'NotAllowedError') finish(false);
+          else finish(true); // AbortError и т.п. — просто пропускаем сигнал
+        });
+      } else {
+        finish(true);
+      }
+    } catch (e) {
+      finish(false);
+    }
   }
+
+  // Кнопка «Проверить звук» в профиле: включает звук и проигрывает сигнал.
+  document.addEventListener('click', (event) => {
+    const btn = event.target && event.target.closest ? event.target.closest('[data-sound-test]') : null;
+    if (!btn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    promptDismissed = false;
+    if (audioUnlocked) {
+      hideSoundPrompt();
+      enqueueSound('messages', true);
+      return;
+    }
+    if (soundPlaying) {
+      pendingConfirm = false;
+      hideSoundPrompt();
+      enqueueSound('messages', true);
+      return;
+    }
+    pendingConfirm = true;
+    if (!flushPendingNow()) unlockAudio(true);
+    window.setTimeout(() => { if (!audioUnlocked) showSoundPrompt(); }, 450);
+  });
 
   /* ------------------------------------------------------------------ */
   /* Всплывающие карточки с иконкой                                       */
@@ -171,7 +339,11 @@
       + '</span></a>'
       + '<button class="nv-notify__close" type="button" aria-label="Закрыть уведомление">' + ICONS.close + '</button>';
     box.appendChild(el);
-    while (box.children.length > MAX_TOASTS) removeToast(box.firstElementChild);
+    while (box.querySelectorAll('.nv-notify').length > MAX_TOASTS) {
+      const firstToast = box.querySelector('.nv-notify');
+      if (!firstToast) break;
+      removeToast(firstToast);
+    }
 
     let timer = window.setTimeout(() => removeToast(el), 7500);
     el.addEventListener('mouseenter', () => window.clearTimeout(timer));
