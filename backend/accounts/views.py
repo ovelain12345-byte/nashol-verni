@@ -1,5 +1,6 @@
 import json
 
+from django.conf import settings
 from django.contrib.auth import authenticate, update_session_auth_hash
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
@@ -13,6 +14,17 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from .models import User
+
+MAX_PHOTO_LENGTH = settings.PHOTO_MAX_LENGTH
+
+
+def _validate_photo(photo):
+    """Вернуть текст ошибки для фото или None, если data URL корректен."""
+    if len(photo) > MAX_PHOTO_LENGTH:
+        return "Фото слишком большое — выберите файл поменьше."
+    if photo and not photo.startswith("data:image/"):
+        return "Некорректный формат фотографии."
+    return None
 
 
 def _json(payload, status=200):
@@ -37,6 +49,7 @@ def _user_payload(user):
         "name": user.name,
         "email": user.email,
         "phone": user.phone,
+        "photo": user.photo,
         "email_verified": user.email_verified,
     }
 
@@ -200,8 +213,15 @@ def profile(request):
     name = str(data.get("name") or "").strip()
     email = str(data.get("email") or "").strip().lower()
     phone = str(data.get("phone") or "").strip()
+    # Фото необязательно в этом запросе: без ключа "photo" оставляем как есть.
+    has_photo = "photo" in data
+    photo = str(data.get("photo") or "") if has_photo else user.photo
 
     errors = {}
+    if has_photo:
+        photo_error = _validate_photo(photo)
+        if photo_error:
+            errors["photo"] = [photo_error]
     if not name:
         errors["name"] = ["Укажите имя."]
     elif len(name) > 150:
@@ -231,8 +251,12 @@ def profile(request):
     user.phone = phone
     if email_changed:
         user.email_verified = False
+    update_fields = ["name", "email", "phone", "email_verified"]
+    if has_photo:
+        user.photo = photo
+        update_fields.append("photo")
     try:
-        user.save(update_fields=["name", "email", "phone", "email_verified"])
+        user.save(update_fields=update_fields)
     except IntegrityError:
         return _json(
             {
@@ -242,6 +266,34 @@ def profile(request):
             },
             status=400,
         )
+    return _json({"ok": True, "user": _user_payload(user)})
+
+
+@require_POST
+def profile_photo(request):
+    """Обновить или удалить только фото профиля (без остальных полей)."""
+    if not request.user.is_authenticated:
+        return _json({"ok": False, "message": "Требуется вход в аккаунт."}, status=401)
+
+    data = _read_body(request)
+    if data is None or "photo" not in data:
+        return _json({"ok": False, "message": "Некорректный формат запроса."}, status=400)
+
+    photo = str(data.get("photo") or "")
+    photo_error = _validate_photo(photo)
+    if photo_error:
+        return _json(
+            {
+                "ok": False,
+                "message": "Проверьте выделенные поля.",
+                "errors": {"photo": [photo_error]},
+            },
+            status=400,
+        )
+
+    user = request.user
+    user.photo = photo
+    user.save(update_fields=["photo"])
     return _json({"ok": True, "user": _user_payload(user)})
 
 

@@ -3,14 +3,15 @@ import uuid
 from datetime import timezone as dt_timezone
 
 import qrcode
-from django.db.models import Q
+from django.conf import settings
+from django.db.models import Max, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .models import Conversation, Item, Message
 
-MAX_PHOTO_LENGTH = 1_500_000
+MAX_PHOTO_LENGTH = settings.PHOTO_MAX_LENGTH
 MAX_DESCRIPTION_LENGTH = 500
 MAX_MESSAGE_LENGTH = 2000
 
@@ -67,13 +68,12 @@ def _validate_item_fields(name, category, description, photo):
     return errors
 
 
-def _item_payload(item):
-    return {
+def _item_payload(item, include_photo=True):
+    payload = {
         "id": item.pk,
         "name": item.name,
         "category": item.category,
         "description": item.description,
-        "photo": item.photo,
         "status": item.status,
         "status_label": item.get_status_display(),
         "qr_token": str(item.qr_token),
@@ -81,6 +81,13 @@ def _item_payload(item):
         "created_at": iso(item.created_at),
         "updated_at": iso(item.updated_at),
     }
+    if include_photo:
+        payload["photo"] = item.photo
+    else:
+        # Список вещей не тянет многомегабайтные data URL: фото отдаётся
+        # только в детальном ответе (карточка/редактирование/QR).
+        payload["has_photo"] = bool(item.photo)
+    return payload
 
 
 @require_http_methods(["GET", "POST"])
@@ -90,7 +97,9 @@ def items_collection(request):
 
     if request.method == "GET":
         items = request.user.items.all()
-        return _json({"ok": True, "items": [_item_payload(item) for item in items]})
+        return _json(
+            {"ok": True, "items": [_item_payload(item, include_photo=False) for item in items]}
+        )
 
     data = _read_body(request)
     if data is None:
@@ -242,10 +251,13 @@ def public_item_contact(request, token):
 # ---------------------------------------------------------------------------
 # Чаты
 # ---------------------------------------------------------------------------
-def _conversation_payload(conversation, user):
+def _conversation_payload(conversation, user, include_photo=True):
     is_owner = conversation.item.owner_id == user.id
     finder_name = (conversation.finder.name or conversation.finder.email.split("@")[0]).strip()
     last = conversation.messages.order_by("-created_at", "-id").first()
+    item = {"id": conversation.item_id, "name": conversation.item.name}
+    if include_photo:
+        item["photo"] = conversation.item.photo
     return {
         "id": conversation.pk,
         "role": "owner" if is_owner else "finder",
@@ -254,11 +266,7 @@ def _conversation_payload(conversation, user):
         "is_closed": conversation.status == Conversation.STATUS_RETURNED,
         "name": finder_name if is_owner else "Владелец вещи",
         "finder_name": finder_name if is_owner else None,
-        "item": {
-            "id": conversation.item_id,
-            "name": conversation.item.name,
-            "photo": conversation.item.photo,
-        },
+        "item": item,
         "last_message": last.text if last else "",
         "last_message_at": iso(last.created_at if last else conversation.updated_at),
         "created_at": iso(conversation.created_at),
@@ -310,7 +318,13 @@ def conversations_collection(request):
         ).distinct()
     queryset = queryset.select_related("item", "finder").order_by("-updated_at")
     return _json(
-        {"ok": True, "chats": [_conversation_payload(c, request.user) for c in queryset]}
+        {
+            "ok": True,
+            "chats": [
+                _conversation_payload(c, request.user, include_photo=False)
+                for c in queryset
+            ],
+        }
     )
 
 
@@ -399,6 +413,7 @@ def conversation_message(request, pk):
     )
     if conversation.item.owner_id == request.user.id and conversation.status == Conversation.STATUS_NEW:
         conversation.status = Conversation.STATUS_INWORK
+        conversation.status_changed_by = request.user
     conversation.save()
 
     return _json(
@@ -432,11 +447,123 @@ def conversation_return(request, pk):
         )
 
     conversation.status = Conversation.STATUS_RETURNED
+    conversation.status_changed_by = request.user
     conversation.save()
     return _json(
         {
             "ok": True,
             "status": conversation.status,
             "status_label": conversation.status_label,
+        }
+    )
+
+
+# ---------------------------------------------------------------------------
+# Уведомления (опрос из браузера: новые сообщения и статусы)
+# ---------------------------------------------------------------------------
+@require_GET
+def notifications(request):
+    """События для всплывающих уведомлений и звуков в личном кабинете.
+
+    Первый запрос (без `after`) — «тихая» инициализация: возвращает текущие
+    статусы и last_message_id, но не сами сообщения. Далее клиент передаёт
+    `after=<last_message_id>` и получает только входящие сообщения новее него.
+    Статусы чатов/вещей клиент сравнивает со своим сохранённым снимком.
+    """
+    if not request.user.is_authenticated:
+        return _json({"ok": False, "message": "Требуется вход в аккаунт."}, status=401)
+
+    user = request.user
+    conversations = (
+        Conversation.objects.filter(Q(item__owner=user) | Q(finder=user))
+        .select_related("item", "finder", "status_changed_by")
+        .distinct()
+    )
+
+    latest_message_id = (
+        Message.objects.filter(
+            Q(conversation__item__owner=user) | Q(conversation__finder=user)
+        ).aggregate(last=Max("id"))["last"]
+        or 0
+    )
+
+    after_raw = (request.GET.get("after") or "").strip()
+    after = None
+    if after_raw:
+        try:
+            after = int(after_raw)
+        except ValueError:
+            after = None
+
+    messages = []
+    if after is not None:
+        fresh = (
+            Message.objects.filter(
+                Q(conversation__item__owner=user) | Q(conversation__finder=user),
+                pk__gt=after,
+            )
+            .exclude(sender=user)
+            .select_related("conversation", "conversation__item", "conversation__finder", "sender")
+            .order_by("pk")[:100]
+        )
+        for message in fresh:
+            conversation = message.conversation
+            is_owner = conversation.item.owner_id == user.id
+            sender_name = (
+                (message.sender.name or message.sender.email.split("@")[0]).strip()
+                if is_owner
+                else "Владелец вещи"
+            )
+            messages.append(
+                {
+                    "id": message.pk,
+                    "chat_id": conversation.pk,
+                    "role": "owner" if is_owner else "finder",
+                    "sender_name": sender_name,
+                    "item_name": conversation.item.name,
+                    "text": message.text,
+                    "created_at": iso(message.created_at),
+                }
+            )
+
+    chats = []
+    for conversation in conversations.order_by("-updated_at"):
+        is_owner = conversation.item.owner_id == user.id
+        finder_name = (
+            conversation.finder.name or conversation.finder.email.split("@")[0] or "Нашедший"
+        ).strip()
+        chats.append(
+            {
+                "id": conversation.pk,
+                "role": "owner" if is_owner else "finder",
+                "status": conversation.status,
+                "status_label": conversation.status_label,
+                "name": finder_name if is_owner else "Владелец вещи",
+                "finder_name": finder_name if is_owner else None,
+                "item": {"id": conversation.item_id, "name": conversation.item.name},
+                "status_changed_by": conversation.status_changed_by_id,
+                "updated_at": iso(conversation.updated_at),
+            }
+        )
+
+    items = [
+        {
+            "id": item.pk,
+            "name": item.name,
+            "status": item.status,
+            "status_label": item.get_status_display(),
+            "updated_at": iso(item.updated_at),
+        }
+        for item in user.items.all()
+    ]
+
+    return _json(
+        {
+            "ok": True,
+            "user_id": user.pk,
+            "last_message_id": latest_message_id,
+            "messages": messages,
+            "chats": chats,
+            "items": items,
         }
     )

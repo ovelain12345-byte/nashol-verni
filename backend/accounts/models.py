@@ -39,6 +39,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField("Электронная почта", unique=True)
     name = models.CharField("Имя", max_length=150, blank=True)
     phone = models.CharField("Телефон", max_length=32, blank=True)
+    photo = models.TextField("Фото профиля (data URL)", blank=True)
     email_verified = models.BooleanField("Почта подтверждена", default=False)
 
     is_active = models.BooleanField("Активен", default=True)

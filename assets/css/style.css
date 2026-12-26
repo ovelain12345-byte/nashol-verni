@@ -1819,3 +1819,105 @@ html[data-theme="dark"] .edit-photo { background: var(--surface-2); }
   .item-view-actions,
   .edit-photo-actions { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   Фото: увеличенные лимиты, редактирование на месте, уведомления
+   ========================================================================== */
+
+/* На странице добавления вещи предпросмотра QR больше нет — форма одна */
+.add-grid { grid-template-columns: minmax(0, 760px); gap: 0; }
+@media (max-width: 1320px) {
+  .add-grid { grid-template-columns: minmax(0, 720px); }
+}
+@media (max-width: 900px) {
+  .add-grid { grid-template-columns: 1fr; }
+}
+
+/* Профиль: удаление фото и подсказка по размеру */
+.profile-avatar__remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.profile-avatar__remove:hover { color: var(--ink); }
+.profile-avatar__note {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* Профиль: подписи у переключателей уведомлений */
+.notify-row > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.notify-row small { font-size: 12px; line-height: 1.3; color: var(--ink-2); font-weight: 400; }
+
+/* Карточка вещи: редактирование фото прямо на странице */
+.item-view-photo { position: relative; }
+.item-view-photo__actions {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.item-view-photo__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 13px;
+  border: 1px solid rgba(22, 22, 26, .08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .94);
+  color: #16161a;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 6px 18px rgba(22, 22, 26, .12);
+  transition: background-color .2s, transform .2s, box-shadow .2s;
+}
+.item-view-photo__btn svg { width: 16px; height: 16px; flex: none; }
+.item-view-photo__btn:hover { background: #fff; box-shadow: 0 8px 22px rgba(22, 26, 26, .18); transform: translateY(-1px); }
+.item-view-photo__btn--remove { color: #b23a2e; }
+.item-view-photo__input { display: none; }
+.item-view-photo__hint { margin-top: 10px; }
+.item-view-photo.is-busy .item-view-photo__actions { opacity: .55; pointer-events: none; }
+.item-view-photo.is-busy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .28);
+  pointer-events: none;
+}
+html[data-theme="dark"] .item-view-photo__btn {
+  border-color: rgba(255, 255, 255, .1);
+  background: rgba(32, 36, 44, .94);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+}
+html[data-theme="dark"] .item-view-photo__btn:hover { background: #2a2e37; }
+html[data-theme="dark"] .item-view-photo__btn--remove { color: #f08a7e; }
+html[data-theme="dark"] .item-view-photo.is-busy::after { background: rgba(15, 17, 21, .35); }
+html[data-theme="dark"] .profile-avatar__remove { color: var(--ink-2); }
+html[data-theme="dark"] .profile-avatar__remove:hover { color: var(--ink); }
+
+@media (max-width: 560px) {
+  .item-view-photo__actions { right: 8px; bottom: 8px; left: 8px; gap: 6px; }
+  .item-view-photo__btn { height: 36px; padding: 0 10px; font-size: 12px; }
+  .item-view-photo__hint { font-size: 11px; }
+}

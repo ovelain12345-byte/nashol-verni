@@ -1,5 +1,6 @@
 import json
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -197,6 +198,57 @@ class ProfileAndPasswordApiTests(TestCase):
         self.assertIn("name", errors)
         self.assertIn("email", errors)
         self.assertIn("phone", errors)
+
+    def test_profile_photo_update_clear_and_limit(self):
+        big_photo = "data:image/webp;base64," + "A" * 2_000_000
+        response = post_json(self.client, "/api/auth/photo/", {"photo": big_photo})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["ok"])
+        self.assertEqual(response.json()["user"]["photo"], big_photo)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.photo, big_photo)
+        me = self.client.get(ME_URL).json()
+        self.assertEqual(me["user"]["photo"], big_photo)
+
+        # Обычное сохранение профиля без ключа photo не стирает фото
+        profile = post_json(
+            self.client,
+            "/api/auth/profile/",
+            {"name": "Кирилл Новый", "email": "kirill@example.ru", "phone": ""},
+        )
+        self.assertEqual(profile.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.photo, big_photo)
+
+        # Фото можно обновить и через общий профиль
+        small_photo = "data:image/png;base64," + "C" * 40
+        profile_with_photo = post_json(
+            self.client,
+            "/api/auth/profile/",
+            {
+                "name": "Кирилл Новый",
+                "email": "kirill@example.ru",
+                "phone": "",
+                "photo": small_photo,
+            },
+        )
+        self.assertEqual(profile_with_photo.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.photo, small_photo)
+
+        cleared = post_json(self.client, "/api/auth/photo/", {"photo": ""})
+        self.assertEqual(cleared.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.photo, "")
+
+        invalid = post_json(self.client, "/api/auth/photo/", {"photo": "not-a-data-url"})
+        self.assertEqual(invalid.status_code, 400)
+        self.assertIn("photo", invalid.json()["errors"])
+        too_big = "data:image/jpeg;base64," + "A" * settings.PHOTO_MAX_LENGTH
+        self.assertEqual(
+            post_json(self.client, "/api/auth/photo/", {"photo": too_big}).status_code, 400
+        )
+        self.assertEqual(post_json(Client(), "/api/auth/photo/", {"photo": ""}).status_code, 401)
 
     def test_change_password_success_keeps_session(self):
         response = post_json(

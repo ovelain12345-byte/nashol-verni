@@ -1,6 +1,7 @@
 import json
 import uuid
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -92,6 +93,32 @@ class ItemApiTests(TestCase):
         deleted = self.client.delete(f"/api/items/{item_id}/")
         self.assertEqual(deleted.status_code, 200)
         self.assertFalse(Item.objects.filter(pk=item_id).exists())
+
+    def test_large_photo_limit_and_photo_only_update(self):
+        big_photo = "data:image/jpeg;base64," + "A" * 2_000_000
+        created = self._create(photo=big_photo)
+        self.assertEqual(created.status_code, 201)
+        item = created.json()["item"]
+        self.assertEqual(len(item["photo"]), len(big_photo))
+
+        # Список вещей не тащит тяжёлый data URL, детальный ответ — отдаёт
+        listed = self.client.get(ITEMS_URL).json()["items"][0]
+        self.assertNotIn("photo", listed)
+        self.assertTrue(listed["has_photo"])
+        detail = self.client.get(f"/api/items/{item['id']}/").json()["item"]
+        self.assertEqual(detail["photo"], big_photo)
+
+        # PATCH только с photo — так фото меняется прямо на карточке вещи
+        new_photo = "data:image/webp;base64," + "B" * 300
+        patched = post_json(self.client, f"/api/items/{item['id']}/", {"photo": new_photo})
+        self.assertEqual(patched.status_code, 200)
+        self.assertEqual(patched.json()["item"]["photo"], new_photo)
+        self.assertEqual(patched.json()["item"]["name"], "Рюкзак")
+
+        too_big = "data:image/jpeg;base64," + "A" * settings.PHOTO_MAX_LENGTH
+        rejected = self._create(photo=too_big)
+        self.assertEqual(rejected.status_code, 400)
+        self.assertIn("photo", rejected.json()["errors"])
 
     def test_qr_png_endpoint(self):
         item_id = self._create().json()["item"]["id"]
@@ -354,4 +381,118 @@ class SiteSettingsTests(TestCase):
 
         change_url = f"/admin/core/sitesettings/{self.site.pk}/change/"
         self.assertEqual(client.get(change_url).status_code, 200)
+
+
+class NotificationApiTests(TestCase):
+    """API уведомлений: новые входящие сообщения и смена статусов."""
+
+    NOTIFICATIONS_URL = "/api/notifications/"
+
+    def setUp(self):
+        self.owner = make_user("owner@example.ru", "Владелец")
+        self.finder = make_user("finder@example.ru", "Нашедший")
+        self.other = make_user("other@example.ru", "Другой")
+        self.item = Item.objects.create(owner=self.owner, name="Рюкзак", category="Аксессуары")
+        self.owner_client = Client()
+        self.owner_client.login(email="owner@example.ru", password="Shtorm-2026!")
+        self.finder_client = Client()
+        self.finder_client.login(email="finder@example.ru", password="Shtorm-2026!")
+        self.other_client = Client()
+        self.other_client.login(email="other@example.ru", password="Shtorm-2026!")
+        contact = post_json(
+            self.finder_client, f"/api/public/items/{self.item.qr_token}/contact/"
+        )
+        self.assertEqual(contact.status_code, 200)
+        self.chat_id = contact.json()["conversation_id"]
+
+    def _send(self, client, text):
+        return post_json(client, f"/api/chats/{self.chat_id}/messages/", {"text": text})
+
+    def _notifications(self, client, after=None):
+        url = self.NOTIFICATIONS_URL + (f"?after={after}" if after is not None else "")
+        return client.get(url).json()
+
+    def test_requires_auth(self):
+        self.assertEqual(Client().get(self.NOTIFICATIONS_URL).status_code, 401)
+
+    def test_baseline_silent_then_incoming_message_once(self):
+        first = self._send(self.finder_client, "Привет, нашёл ваш рюкзак")
+        self.assertEqual(first.status_code, 201)
+
+        owner_base = self._notifications(self.owner_client)
+        self.assertEqual(owner_base["messages"], [])
+        self.assertEqual(owner_base["last_message_id"], first.json()["message"]["id"])
+        self.assertEqual(owner_base["user_id"], self.owner.pk)
+        self.assertEqual([c["id"] for c in owner_base["chats"]], [self.chat_id])
+        self.assertEqual(owner_base["items"][0]["status"], "active")
+
+        second = self._send(self.finder_client, "Где встретимся?")
+        self.assertEqual(second.status_code, 201)
+        owner_new = self._notifications(self.owner_client, after=owner_base["last_message_id"])
+        self.assertEqual(len(owner_new["messages"]), 1)
+        message = owner_new["messages"][0]
+        self.assertEqual(message["text"], "Где встретимся?")
+        self.assertEqual(message["chat_id"], self.chat_id)
+        self.assertEqual(message["role"], "owner")
+        self.assertEqual(message["sender_name"], "Нашедший")
+        self.assertEqual(message["item_name"], "Рюкзак")
+        self.assertEqual(owner_new["last_message_id"], second.json()["message"]["id"])
+        self.assertEqual(
+            self._notifications(self.owner_client, after=owner_new["last_message_id"])["messages"],
+            [],
+        )
+
+        # Собственные сообщения не приходят как уведомления
+        finder_base = self._notifications(self.finder_client)
+        self.assertEqual(finder_base["messages"], [])
+        finder_new = self._notifications(self.finder_client, after=finder_base["last_message_id"])
+        self.assertEqual(finder_new["messages"], [])
+
+    def test_chat_status_actor_and_item_status(self):
+        self._send(self.finder_client, "Нашёл")
+        finder_base = self._notifications(self.finder_client)
+        owner_base = self._notifications(self.owner_client)
+
+        reply = self._send(self.owner_client, "Спасибо! Давайте встретимся")
+        self.assertEqual(reply.status_code, 201)
+        self.assertEqual(reply.json()["status"], "inwork")
+
+        # Нашедший получает и сообщение, и смену статуса (автор — владелец)
+        finder_new = self._notifications(self.finder_client, after=finder_base["last_message_id"])
+        self.assertEqual(len(finder_new["messages"]), 1)
+        self.assertEqual(finder_new["messages"][0]["sender_name"], "Владелец вещи")
+        chat = next(c for c in finder_new["chats"] if c["id"] == self.chat_id)
+        self.assertEqual(chat["status"], "inwork")
+        self.assertEqual(chat["status_changed_by"], self.owner.pk)
+
+        # Владелец — инициатор, поэтому его клиент не показывает уведомление о статусе
+        owner_new = self._notifications(self.owner_client, after=owner_base["last_message_id"])
+        self.assertEqual(owner_new["messages"], [])
+        chat = next(c for c in owner_new["chats"] if c["id"] == self.chat_id)
+        self.assertEqual(chat["status"], "inwork")
+        self.assertEqual(chat["status_changed_by"], self.owner.pk)
+
+        returned = post_json(self.owner_client, f"/api/chats/{self.chat_id}/return/", {})
+        self.assertEqual(returned.status_code, 200)
+        finder_ret = self._notifications(self.finder_client, after=finder_new["last_message_id"])
+        self.assertEqual(finder_ret["messages"], [])
+        chat = next(c for c in finder_ret["chats"] if c["id"] == self.chat_id)
+        self.assertEqual(chat["status"], "returned")
+        self.assertEqual(chat["status_label"], "Возвращена")
+        self.assertEqual(chat["status_changed_by"], self.owner.pk)
+
+        # Статус QR-кода вещи (вкл/выкл) тоже приходит владельцу
+        Item.objects.filter(pk=self.item.pk).update(status=Item.STATUS_OFF)
+        owner_items = self._notifications(self.owner_client)
+        self.assertEqual(owner_items["items"][0]["status"], "off")
+        self.assertEqual(owner_items["items"][0]["status_label"], "Отключён")
+
+    def test_other_user_sees_nothing(self):
+        self._send(self.finder_client, "Привет")
+        other = self._notifications(self.other_client)
+        self.assertEqual(other["messages"], [])
+        self.assertEqual(other["chats"], [])
+        self.assertEqual(other["items"], [])
+        other_after = self._notifications(self.other_client, after=0)
+        self.assertEqual(other_after["messages"], [])
 

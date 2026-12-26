@@ -132,6 +132,7 @@
         name: serverUser.name || localUser.name,
         email: serverUser.email || localUser.email,
         phone: serverUser.phone || localUser.phone,
+        photo: typeof serverUser.photo === 'string' ? serverUser.photo : localUser.photo,
       });
       authState = { available: true, authenticated: true, user: serverUser, features };
       applyUser();
@@ -259,7 +260,17 @@
   }
 
   function applyUser() {
-    const user = getUser();
+    const localUser = getUser();
+    const serverUser = authState.authenticated && authState.user ? authState.user : null;
+    // Фото профиля может быть большим и не поместиться в localStorage —
+    // в режиме сервера берём его из authState, а локальные данные — как fallback.
+    const photo = serverUser && typeof serverUser.photo === 'string' ? serverUser.photo : localUser.photo;
+    const user = {
+      name: (serverUser && serverUser.name) || localUser.name || '',
+      email: (serverUser && serverUser.email) || localUser.email || '',
+      phone: (serverUser && serverUser.phone) || localUser.phone || '',
+      photo: photo || '',
+    };
     const displayName = user.name || 'Гость';
     $$('[data-user-name]').forEach((el) => { el.textContent = displayName; });
     $$('[data-user-initial]').forEach((el) => {
@@ -290,6 +301,110 @@
   const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
   ));
+
+  /* ---------------------------------------------------------------------
+     Фото: браузер сам уменьшает и сжимает большие снимки, чтобы они
+     помещались в увеличенный лимит бэкенда (6 МБ на data URL).
+     --------------------------------------------------------------------- */
+  const PHOTO_PRESETS = {
+    item: { maxFileBytes: 25 * 1024 * 1024, maxSide: 1920, maxChars: 5_200_000, fileLabel: '25 МБ' },
+    profile: { maxFileBytes: 20 * 1024 * 1024, maxSide: 1280, maxChars: 2_600_000, fileLabel: '20 МБ' },
+  };
+  let photoMime = '';
+
+  function getPhotoMime() {
+    if (photoMime) return photoMime;
+    try {
+      const probe = document.createElement('canvas');
+      probe.width = 1;
+      probe.height = 1;
+      photoMime = probe.toDataURL('image/webp', 0.8).indexOf('data:image/webp') === 0 ? 'image/webp' : 'image/jpeg';
+    } catch (e) { photoMime = 'image/jpeg'; }
+    return photoMime;
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImageElement(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Не удалось открыть изображение. Попробуйте JPG, PNG или WebP.'));
+      img.src = src;
+    });
+  }
+
+  async function preparePhoto(file, kind = 'item') {
+    const preset = PHOTO_PRESETS[kind] || PHOTO_PRESETS.item;
+    if (!file || !file.type || !file.type.startsWith('image/')) {
+      throw new Error('Выберите изображение (JPG, PNG или WebP).');
+    }
+    if (file.size > preset.maxFileBytes) {
+      throw new Error('Файл слишком большой: максимум ' + preset.fileLabel + '.');
+    }
+    const src = await readFileAsDataUrl(file);
+    const img = await loadImageElement(src);
+    const naturalW = img.naturalWidth || img.width;
+    const naturalH = img.naturalHeight || img.height;
+    if (!naturalW || !naturalH) throw new Error('Не удалось прочитать изображение.');
+
+    const scale = Math.min(1, preset.maxSide / Math.max(naturalW, naturalH));
+    let width = Math.max(1, Math.round(naturalW * scale));
+    let height = Math.max(1, Math.round(naturalH * scale));
+    const mime = getPhotoMime();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Браузер не поддерживает обработку фото.');
+    let quality = 0.9;
+    let dataUrl = '';
+    for (let attempt = 0; attempt < 9; attempt += 1) {
+      canvas.width = width;
+      canvas.height = height;
+      ctx.clearRect(0, 0, width, height);
+      if (mime === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      try { dataUrl = canvas.toDataURL(mime, quality); } catch (e) { dataUrl = ''; }
+      if (!dataUrl || dataUrl.indexOf('data:image/') !== 0) throw new Error('Не удалось обработать фото.');
+      if (dataUrl.length <= preset.maxChars) return dataUrl;
+      quality = Math.max(0.55, quality - 0.07);
+      if (attempt >= 2) {
+        width = Math.max(480, Math.round(width * 0.82));
+        height = Math.max(360, Math.round(height * 0.82));
+      }
+    }
+    throw new Error('Фото слишком большое даже после сжатия — выберите другое.');
+  }
+
+  /* ---------------------------------------------------------------------
+     «Назад» на предыдущую страницу (а не всегда в обзор).
+     Если пришли с другого сайта/открыли напрямую — работает обычный href.
+     --------------------------------------------------------------------- */
+  function initHistoryBack() {
+    $$('[data-history-back]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        let internalReferrer = false;
+        try {
+          if (document.referrer) internalReferrer = new URL(document.referrer).origin === window.location.origin;
+        } catch (e) { internalReferrer = false; }
+        const canGoBack = internalReferrer || (!document.referrer && window.history.length > 1);
+        if (!canGoBack) return;
+        event.preventDefault();
+        if (window.history.length > 1) window.history.back();
+        else window.location.href = link.getAttribute('href') || 'dashboard.html';
+      });
+    });
+  }
 
   /* ---------------------------------------------------------------------
      Формы
@@ -885,14 +1000,17 @@
     if (photoData) showPhotoPreview(photoData);
 
     if (photoInput) {
-      photoInput.addEventListener('change', () => {
+      photoInput.addEventListener('change', async () => {
         const file = photoInput.files && photoInput.files[0];
+        photoInput.value = '';
         if (!file) return;
-        if (!file.type.startsWith('image/')) { toast('Выберите изображение'); photoInput.value = ''; return; }
-        if (file.size > 900 * 1024) { toast('Файл слишком большой (до 900 КБ)'); photoInput.value = ''; return; }
-        const reader = new FileReader();
-        reader.onload = () => { photoData = String(reader.result || ''); showPhotoPreview(photoData); };
-        reader.readAsDataURL(file);
+        try {
+          toast('Обрабатываем фото…');
+          photoData = await preparePhoto(file, 'item');
+          showPhotoPreview(photoData);
+        } catch (error) {
+          toast((error && error.message) || 'Не удалось обработать фото');
+        }
       });
     }
 
@@ -1009,6 +1127,10 @@
     const editLink = $('[data-view-edit]');
     const qrLink = $('[data-view-qr]');
     const chatsLink = $('[data-view-chats]');
+    const photoWrap = $('[data-view-photo-wrap]');
+    const photoInput = $('[data-view-photo-input]');
+    const photoRemove = $('[data-view-photo-remove]');
+    const fallbackPhoto = 'assets/img/item-illustration-flat.png';
 
     if (!isAuthed()) return;
     if (!id) { go('items.html'); return; }
@@ -1025,10 +1147,14 @@
     const active = item.status === 'active';
 
     if (nameEl) nameEl.textContent = item.name || 'Название вещи';
-    if (photoEl) {
-      photoEl.src = item.photo || 'assets/img/item-illustration-flat.png';
-      photoEl.alt = item.name || 'Фотография вещи';
-    }
+    let currentPhoto = item.photo || '';
+    const renderViewPhoto = (src) => {
+      const value = src || '';
+      if (photoEl) photoEl.src = value || fallbackPhoto;
+      if (photoEl) photoEl.alt = item.name ? 'Фотография вещи «' + item.name + '»' : 'Фотография вещи';
+      if (photoRemove) photoRemove.hidden = !value;
+    };
+    renderViewPhoto(currentPhoto);
     if (statusEl) {
       statusEl.textContent = active ? 'Активен' : 'Отключён';
       statusEl.className = 'badge' + (active ? '' : ' badge--muted');
@@ -1050,6 +1176,65 @@
     }
     if (countEl) countEl.textContent = String(newCount).padStart(2, '0');
     if (chatsLink) chatsLink.href = firstChatId ? 'chats.html?c=' + encodeURIComponent(firstChatId) : 'chats.html';
+
+    /* Фото можно заменить/удалить прямо на карточке вещи (без перехода в редактирование) */
+    if (photoInput) {
+      photoInput.addEventListener('change', async () => {
+        const file = photoInput.files && photoInput.files[0];
+        photoInput.value = '';
+        if (!file) return;
+        const previous = currentPhoto;
+        try {
+          if (photoWrap) photoWrap.classList.add('is-busy');
+          toast('Обрабатываем фото…');
+          const data = await preparePhoto(file, 'item');
+          currentPhoto = data;
+          renderViewPhoto(data);
+          const saveResult = await apiRequest(`/api/items/${encodeURIComponent(item.id)}/`, {
+            method: 'PATCH',
+            body: { photo: data },
+          });
+          if (!saveResult.available || !saveResult.ok || !saveResult.data || !saveResult.data.ok) {
+            throw new Error((saveResult.data && saveResult.data.message) || 'Не удалось сохранить фото');
+          }
+          currentPhoto = (saveResult.data.item && saveResult.data.item.photo) || data;
+          renderViewPhoto(currentPhoto);
+          toast('Фото обновлено');
+        } catch (error) {
+          currentPhoto = previous;
+          renderViewPhoto(previous);
+          toast((error && error.message) || 'Не удалось сохранить фото');
+        } finally {
+          if (photoWrap) photoWrap.classList.remove('is-busy');
+        }
+      });
+    }
+
+    if (photoRemove) {
+      photoRemove.addEventListener('click', async () => {
+        if (!currentPhoto) return;
+        const previous = currentPhoto;
+        try {
+          if (photoWrap) photoWrap.classList.add('is-busy');
+          const saveResult = await apiRequest(`/api/items/${encodeURIComponent(item.id)}/`, {
+            method: 'PATCH',
+            body: { photo: '' },
+          });
+          if (!saveResult.available || !saveResult.ok || !saveResult.data || !saveResult.data.ok) {
+            throw new Error((saveResult.data && saveResult.data.message) || 'Не удалось удалить фото');
+          }
+          currentPhoto = '';
+          renderViewPhoto('');
+          toast('Фото удалено');
+        } catch (error) {
+          currentPhoto = previous;
+          renderViewPhoto(previous);
+          toast((error && error.message) || 'Не удалось удалить фото');
+        } finally {
+          if (photoWrap) photoWrap.classList.remove('is-busy');
+        }
+      });
+    }
 
     document.title = (item.name || 'Вещь') + ' — нашёл — верни';
   }
@@ -1101,17 +1286,17 @@
     showPhoto(photoData);
 
     if (photoInput) {
-      photoInput.addEventListener('change', () => {
+      photoInput.addEventListener('change', async () => {
         const file = photoInput.files && photoInput.files[0];
+        photoInput.value = '';
         if (!file) return;
-        if (!file.type.startsWith('image/')) { toast('Выберите изображение'); photoInput.value = ''; return; }
-        if (file.size > 900 * 1024) { toast('Файл слишком большой (до 900 КБ)'); photoInput.value = ''; return; }
-        const reader = new FileReader();
-        reader.onload = () => {
-          photoData = String(reader.result || '');
+        try {
+          toast('Обрабатываем фото…');
+          photoData = await preparePhoto(file, 'item');
           showPhoto(photoData);
-        };
-        reader.readAsDataURL(file);
+        } catch (error) {
+          toast((error && error.message) || 'Не удалось обработать фото');
+        }
       });
     }
 
@@ -1588,14 +1773,53 @@
     const initialEl = $('[data-profile-initial]', rootEl);
     const avatarEl = $('[data-profile-avatar]', rootEl);
     const previewEl = $('[data-profile-photo-preview]', rootEl);
+    const photoInput = $('[data-profile-photo]', rootEl);
+    const photoRemove = $('[data-profile-photo-remove]', rootEl);
     const setInitial = (name) => {
       if (initialEl) initialEl.textContent = ((name || 'И').trim().charAt(0) || 'И').toUpperCase();
     };
     setInitial(user.name || 'И');
-    if (user.photo && previewEl) {
-      previewEl.style.backgroundImage = `url("${user.photo}")`;
-      avatarEl.classList.add('has-photo');
+
+    const renderProfilePhoto = (photo) => {
+      const value = photo || '';
+      if (previewEl) previewEl.style.backgroundImage = value ? `url("${value}")` : '';
+      if (avatarEl) avatarEl.classList.toggle('has-photo', !!value);
+      if (photoRemove) photoRemove.hidden = !value;
+    };
+    const initialPhoto = (authState.user && typeof authState.user.photo === 'string') ? authState.user.photo : user.photo;
+    renderProfilePhoto(initialPhoto || '');
+
+    async function saveProfilePhoto(photo) {
+      const previous = (authState.user && typeof authState.user.photo === 'string')
+        ? authState.user.photo
+        : (getUser().photo || '');
+      renderProfilePhoto(photo);
+      if (authState.user) authState.user.photo = photo;
+      setUser({ photo });
+      applyUser();
+      const result = await apiRequest('/api/auth/photo/', { method: 'POST', body: { photo } });
+      if (!result.available) {
+        // Демо-режим без бэкенда — фото остаётся в localStorage
+        toast(photo ? 'Фото обновлено' : 'Фото удалено');
+        return true;
+      }
+      if (result.ok && result.data && result.data.ok) {
+        const saved = (result.data.user && result.data.user.photo) || photo;
+        renderProfilePhoto(saved);
+        if (authState.user) authState.user.photo = saved;
+        setUser({ photo: saved });
+        applyUser();
+        toast(photo ? 'Фото обновлено' : 'Фото удалено');
+        return true;
+      }
+      renderProfilePhoto(previous);
+      if (authState.user) authState.user.photo = previous;
+      setUser({ photo: previous });
+      applyUser();
+      toast((result.data && result.data.message) || 'Не удалось сохранить фото');
+      return false;
     }
+
     nameInput.addEventListener('input', () => { setInitial(nameInput.value); markInvalid(nameInput, false); });
 
     form.addEventListener('submit', async (event) => {
@@ -1666,25 +1890,33 @@
       if (serverUser.name && document.activeElement !== nameInput) nameInput.value = serverUser.name;
       if (serverUser.email && document.activeElement !== emailInput) emailInput.value = serverUser.email;
       if (serverUser.phone && document.activeElement !== phoneInput) phoneInput.value = serverUser.phone;
+      if (typeof serverUser.photo === 'string') {
+        renderProfilePhoto(serverUser.photo);
+        if (authState.user) authState.user.photo = serverUser.photo;
+        setUser({ photo: serverUser.photo });
+        applyUser();
+      }
     });
 
-    const photoInput = $('[data-profile-photo]', rootEl);
     if (photoInput) {
-      photoInput.addEventListener('change', () => {
+      photoInput.addEventListener('change', async () => {
         const file = photoInput.files && photoInput.files[0];
+        photoInput.value = '';
         if (!file) return;
-        if (!file.type.startsWith('image/')) { toast('Выберите изображение'); photoInput.value = ''; return; }
-        if (file.size > 500 * 1024) { toast('Фото должно быть не больше 500 КБ'); photoInput.value = ''; return; }
-        const reader = new FileReader();
-        reader.onload = () => {
-          const data = String(reader.result || '');
-          if (previewEl) previewEl.style.backgroundImage = `url("${data}")`;
-          if (avatarEl) avatarEl.classList.add('has-photo');
-          setUser({ photo: data });
-          applyUser();
-          toast('Фото обновлено');
-        };
-        reader.readAsDataURL(file);
+        try {
+          toast('Обрабатываем фото…');
+          const data = await preparePhoto(file, 'profile');
+          await saveProfilePhoto(data);
+        } catch (error) {
+          toast((error && error.message) || 'Не удалось обработать фото');
+        }
+      });
+    }
+
+    if (photoRemove) {
+      photoRemove.addEventListener('click', async () => {
+        if (!getUser().photo) return;
+        await saveProfilePhoto('');
       });
     }
 
@@ -2492,6 +2724,7 @@
       name: user.name || prev.name,
       email: user.email || prev.email,
       phone: user.phone || prev.phone,
+      photo: typeof user.photo === 'string' ? user.photo : prev.photo,
     });
     authState = {
       available: true,
@@ -2667,6 +2900,7 @@
       return;
     }
 
+    initHistoryBack();
     setupForms();
     initDashboard();
     initItems();

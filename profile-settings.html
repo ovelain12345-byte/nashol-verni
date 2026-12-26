@@ -8,12 +8,13 @@
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <script>document.documentElement.classList.add('js');</script>
   <script>(function(){try{var raw=localStorage.getItem('nv:theme');var t='system';if(raw){try{t=JSON.parse(raw);}catch(e){t=raw;}}if(t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.theme='dark';}}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/style.css?v=my3o1y2o">
+  <link rel="stylesheet" href="assets/css/style.css?v=my3udt2x">
+  <link rel="stylesheet" href="assets/css/notifications.css?v=my3udt2x">
 </head>
 <body class="page page--app" data-page="profile-settings" data-auth-required="1">
 <header class="app-header app-header--wide">
     <div class="container-wide app-header__inner">
-      <a class="logo " href="dashboard.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
+      <a class="logo " href="index.html" aria-label="нашёл — верни — на главную"><svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg><span class="logo__text">нашёл — верни</span></a>
       <nav class="app-nav" aria-label="Навигация кабинета"><a href="dashboard.html" class="is-active" aria-current="page">Обзор</a><a href="items.html">Мои вещи</a><a href="chats.html">Чаты</a></nav>
       <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
         <span class="app-user__name" data-user-name>Гость</span>
@@ -24,7 +25,7 @@
 <main class="account-main" data-profile-settings>
   <div class="container-wide">
     <div class="account-head">
-      <a class="account-head__back" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад к обзору</a>
+      <a class="account-head__back" href="dashboard.html" data-history-back><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg> Назад</a>
       <h1>Настройки профиля</h1>
       <p class="account-head__sub">Управляйте данными аккаунта и настройками сервиса</p>
     </div>
@@ -39,6 +40,8 @@
               <span class="profile-avatar__cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3"/></svg><input id="profile-photo-input" type="file" accept="image/*" data-profile-photo aria-label="Изменить фото"></span>
             </div>
             <label class="profile-avatar__hint" for="profile-photo-input">Изменить фото</label>
+            <button class="profile-avatar__remove" type="button" data-profile-photo-remove hidden>Удалить фото</button>
+            <span class="profile-avatar__note">JPG, PNG, WebP до 20 МБ</span>
           </div>
           <form class="profile-fields" data-form="profile" novalidate>
             <label class="field"><span class="field__label">Имя</span><input class="field__control" type="text" name="name" placeholder="Имя" autocomplete="name" required maxlength="40"></label>
@@ -80,8 +83,8 @@
         <section class="settings-card settings-card--right" data-reveal style="--reveal-delay:.12s">
           <h2 class="settings-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> Уведомления</h2>
           <div class="notify-list">
-            <div class="notify-row"><span>О новых сообщениях</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления о новых сообщениях" data-notify="messages"></button></div>
-            <div class="notify-row"><span>Об изменении статуса вещей</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления об изменении статуса вещей" data-notify="status"></button></div>
+            <div class="notify-row"><span>О новых сообщениях<small>Звук и всплывающее уведомление</small></span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления о новых сообщениях" data-notify="messages"></button></div>
+            <div class="notify-row"><span>Об изменении статуса вещей<small>Возврат, статус в работе, QR-код</small></span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления об изменении статуса вещей" data-notify="status"></button></div>
           </div>
         </section>
         <section class="settings-card settings-card--right settings-card--account" data-reveal style="--reveal-delay:.18s">
@@ -99,6 +102,7 @@
   </div>
 </main>
 <div class="toast" data-toast-box role="status" aria-live="polite"></div>
-<script src="assets/js/app.js?v=my3o1y2o"></script>
+<script src="assets/js/app.js?v=my3udt2x"></script>
+<script src="assets/js/notifications.js?v=my3udt2x"></script>
 </body>
 </html>

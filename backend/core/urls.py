@@ -17,4 +17,6 @@ urlpatterns = [
     path("chats/<int:pk>/", views.conversation_detail, name="chat-detail"),
     path("chats/<int:pk>/messages/", views.conversation_message, name="chat-messages"),
     path("chats/<int:pk>/return/", views.conversation_return, name="chat-return"),
+    # Уведомления: новые входящие сообщения + статусы чатов/вещей
+    path("notifications/", views.notifications, name="notifications"),
 ]

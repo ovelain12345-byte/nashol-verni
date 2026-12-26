@@ -7,9 +7,15 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Метка версии для CSS/JS: при изменении файлов ссылки получают новый ?v=,
 // чтобы браузер не держал старые стили и скрипты после обновления.
+const notifyVersion = Math.floor(Math.max(
+  statSync(join(root, 'assets/css/notifications.css')).mtimeMs,
+  statSync(join(root, 'assets/js/notifications.js')).mtimeMs,
+)).toString(36);
 const assetVersion = Math.floor(Math.max(
   statSync(join(root, 'assets/css/style.css')).mtimeMs,
   statSync(join(root, 'assets/js/app.js')).mtimeMs,
+  statSync(join(root, 'assets/css/notifications.css')).mtimeMs,
+  statSync(join(root, 'assets/js/notifications.js')).mtimeMs,
 )).toString(36);
 
 /* ---------- иконки и общие куски ---------- */
@@ -74,6 +80,7 @@ const head = (title, desc = '') => `<!doctype html>
   <script>document.documentElement.classList.add('js');</script>
   <script>(function(){try{var raw=localStorage.getItem('nv:theme');var t='system';if(raw){try{t=JSON.parse(raw);}catch(e){t=raw;}}if(t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.theme='dark';}}catch(e){}})();</script>
   <link rel="stylesheet" href="assets/css/style.css?v=${assetVersion}">
+  <link rel="stylesheet" href="assets/css/notifications.css?v=${assetVersion}">
 </head>`;
 
 const page = ({ title, bodyClass = '', page = '', content, desc = '', auth = false }) => `${head(title, desc)}
@@ -81,6 +88,7 @@ const page = ({ title, bodyClass = '', page = '', content, desc = '', auth = fal
 ${content}
 <div class="toast" data-toast-box role="status" aria-live="polite"></div>
 <script src="assets/js/app.js?v=${assetVersion}"></script>
+<script src="assets/js/notifications.js?v=${assetVersion}"></script>
 </body>
 </html>
 `;
@@ -95,7 +103,7 @@ function appHeader(active) {
     `<a href="${href}"${key === active ? ' class="is-active" aria-current="page"' : ''}>${label}</a>`).join('');
   return `<header class="app-header">
     <div class="container-app app-header__inner">
-      ${logo('dashboard.html')}
+      ${logo('index.html')}
       <nav class="app-nav" aria-label="Навигация кабинета">${nav}</nav>
       <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
         <span class="app-user__name" data-user-name>Гость</span>
@@ -115,7 +123,7 @@ function appHeaderWide(active = 'dashboard') {
     `<a href="${href}"${key === active ? ' class="is-active" aria-current="page"' : ''}>${label}</a>`).join('');
   return `<header class="app-header app-header--wide">
     <div class="container-wide app-header__inner">
-      ${logo('dashboard.html')}
+      ${logo('index.html')}
       <nav class="app-nav" aria-label="Навигация кабинета">${nav}</nav>
       <a class="app-user" href="profile-settings.html" aria-label="Настройки профиля">
         <span class="app-user__name" data-user-name>Гость</span>
@@ -182,7 +190,9 @@ const landingJsVersion = Math.floor(statSync(join(root, 'assets/landing/landing.
 let landingHtml = readFileSync(join(root, 'tools/landing/index.html'), 'utf8');
 landingHtml = landingHtml
   .replace('assets/landing/landing.css', `assets/landing/landing.css?v=${landingCssVersion}`)
-  .replace('assets/landing/landing.js', `assets/landing/landing.js?v=${landingJsVersion}`);
+  .replace('assets/landing/landing.js', `assets/landing/landing.js?v=${landingJsVersion}`)
+  .replace('assets/css/notifications.css', `assets/css/notifications.css?v=${notifyVersion}`)
+  .replace('assets/js/notifications.js', `assets/js/notifications.js?v=${notifyVersion}`);
 writeFileSync(join(root, 'index.html'), landingHtml);
 
 /* ==========================================================================
@@ -532,20 +542,11 @@ writeFileSync(join(root, 'add-item.html'), page({
               <span class="photo-drop__corner"></span>
               <span class="photo-drop__label" data-photo-label>Место для фотографии</span>
             </label>
+            <p class="field__hint">JPG, PNG или WebP до 25 МБ — фото уменьшится автоматически</p>
           </div>
           <button class="btn btn--dark btn--block" type="submit">Сохранить</button>
         </form>
       </section>
-      <aside class="preview-card" data-reveal style="--reveal-delay:.08s">
-        <h2>Предпросмотр QR-кода</h2>
-        <div class="preview-card__qr">
-          <div class="preview-card__qr-inner">
-            <img src="assets/img/qr-sample.png" alt="Предпросмотр QR-кода" width="246" height="246">
-            <span class="preview-card__caption">Так будет выглядеть QR-код</span>
-          </div>
-        </div>
-        <p class="preview-card__note">Код создаётся автоматически после сохранения</p>
-      </aside>
     </div>
   </div>
 </main>`,
@@ -944,7 +945,7 @@ writeFileSync(join(root, 'profile-settings.html'), page({
 <main class="account-main" data-profile-settings>
   <div class="container-wide">
     <div class="account-head">
-      <a class="account-head__back" href="dashboard.html">${I.arrowLeft} Назад к обзору</a>
+      <a class="account-head__back" href="dashboard.html" data-history-back>${I.arrowLeft} Назад</a>
       <h1>Настройки профиля</h1>
       <p class="account-head__sub">Управляйте данными аккаунта и настройками сервиса</p>
     </div>
@@ -959,6 +960,8 @@ writeFileSync(join(root, 'profile-settings.html'), page({
               <span class="profile-avatar__cam">${IN.camera}<input id="profile-photo-input" type="file" accept="image/*" data-profile-photo aria-label="Изменить фото"></span>
             </div>
             <label class="profile-avatar__hint" for="profile-photo-input">Изменить фото</label>
+            <button class="profile-avatar__remove" type="button" data-profile-photo-remove hidden>Удалить фото</button>
+            <span class="profile-avatar__note">JPG, PNG, WebP до 20 МБ</span>
           </div>
           <form class="profile-fields" data-form="profile" novalidate>
             <label class="field"><span class="field__label">Имя</span><input class="field__control" type="text" name="name" placeholder="Имя" autocomplete="name" required maxlength="40"></label>
@@ -1000,8 +1003,8 @@ writeFileSync(join(root, 'profile-settings.html'), page({
         <section class="settings-card settings-card--right" data-reveal style="--reveal-delay:.12s">
           <h2 class="settings-title">${IN.bell} Уведомления</h2>
           <div class="notify-list">
-            <div class="notify-row"><span>О новых сообщениях</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления о новых сообщениях" data-notify="messages"></button></div>
-            <div class="notify-row"><span>Об изменении статуса вещей</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления об изменении статуса вещей" data-notify="status"></button></div>
+            <div class="notify-row"><span>О новых сообщениях<small>Звук и всплывающее уведомление</small></span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления о новых сообщениях" data-notify="messages"></button></div>
+            <div class="notify-row"><span>Об изменении статуса вещей<small>Возврат, статус в работе, QR-код</small></span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Уведомления об изменении статуса вещей" data-notify="status"></button></div>
           </div>
         </section>
         <section class="settings-card settings-card--right settings-card--account" data-reveal style="--reveal-delay:.18s">
@@ -1029,7 +1032,7 @@ writeFileSync(join(root, 'change-password.html'), page({
 <main class="account-main">
   <div class="container-wide">
     <div class="account-head">
-      <a class="account-head__back" href="dashboard.html">${I.arrowLeft} Назад к обзору</a>
+      <a class="account-head__back" href="profile-settings.html" data-history-back>${I.arrowLeft} Назад</a>
       <h1>Изменение пароля</h1>
       <p class="account-head__sub">Укажите текущий пароль и придумайте новый</p>
     </div>
@@ -1141,7 +1144,7 @@ writeFileSync(join(root, 'delete-account.html'), page({
 <main class="account-main">
   <div class="container-wide">
     <div class="account-head">
-      <a class="account-head__back" href="dashboard.html">${I.arrowLeft} Назад к обзору</a>
+      <a class="account-head__back" href="profile-settings.html" data-history-back>${I.arrowLeft} Назад</a>
       <h1>Удаление аккаунта</h1>
       <p class="account-head__sub">Перед удалением убедитесь, что хотите закрыть аккаунт</p>
     </div>
@@ -1185,7 +1188,7 @@ writeFileSync(join(root, 'authenticator-setup.html'), page({
 <main class="account-main">
   <div class="container-wide">
     <div class="account-head">
-      <a class="account-head__back" href="profile-settings.html">${I.arrowLeft} Назад к настройкам</a>
+      <a class="account-head__back" href="profile-settings.html" data-history-back>${I.arrowLeft} Назад</a>
       <h1>Подключение приложения-аутентификатора</h1>
       <p class="account-head__sub">Отсканируйте QR-код, затем подтвердите подключение кодом из приложения</p>
     </div>
@@ -1237,7 +1240,7 @@ writeFileSync(join(root, 'backup-codes.html'), page({
 <main class="account-main">
   <div class="container-wide">
     <div class="account-head">
-      <a class="account-head__back" href="profile-settings.html">${I.arrowLeft} К настройкам профиля</a>
+      <a class="account-head__back" href="profile-settings.html" data-history-back>${I.arrowLeft} Назад</a>
       <h1>Двухфакторная защита включена</h1>
       <p class="account-head__sub">При входе теперь понадобится код из приложения-аутентификатора</p>
     </div>

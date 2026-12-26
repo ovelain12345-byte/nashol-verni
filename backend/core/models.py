@@ -73,6 +73,16 @@ class Conversation(models.Model):
     status = models.CharField(
         "Статус", max_length=10, choices=STATUS_CHOICES, default=STATUS_NEW
     )
+    # Кто последним изменил статус (владелец при ответе/возврате). Нужно, чтобы
+    # уведомления о смене статуса не приходили самому инициатору действия.
+    status_changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Кто изменил статус",
+    )
     created_at = models.DateTimeField("Создан", default=timezone.now)
     updated_at = models.DateTimeField("Обновлён", default=timezone.now)
 

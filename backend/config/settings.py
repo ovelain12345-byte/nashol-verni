@@ -129,6 +129,11 @@ STATIC_URL = "/assets/"
 STATICFILES_DIRS = [FRONTEND_DIR / "assets"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Фото профиля и вещей хранятся как data URL (base64) в БД. Лимит на строку
+# data URL и на размер JSON-тела запроса (иначе Django отклонит большие фото).
+PHOTO_MAX_LENGTH = int(os.getenv("PHOTO_MAX_LENGTH", 6_000_000))
+DATA_UPLOAD_MAX_MEMORY_SIZE = int(os.getenv("DATA_UPLOAD_MAX_MEMORY_SIZE", 10 * 1024 * 1024))
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------------------------------------------------------------------------

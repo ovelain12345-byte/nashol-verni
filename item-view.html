@@ -8,12 +8,13 @@
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <script>document.documentElement.classList.add('js');</script>
   <script>(function(){try{var raw=localStorage.getItem('nv:theme');var t='system';if(raw){try{t=JSON.parse(raw);}catch(e){t=raw;}}if(t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.theme='dark';}}catch(e){}})();</script>
-  <link rel="stylesheet" href="assets/css/style.css?v=my3ju02p">
+  <link rel="stylesheet" href="assets/css/style.css?v=my3udt2x">
+  <link rel="stylesheet" href="assets/css/notifications.css?v=my3udt2x">
 </head>
 <body class="page page--app" data-page="item-view" data-auth-required="1">
 <header class="app-header app-header--focus">
   <div class="container-app app-header__inner">
-    <a class="logo" href="dashboard.html" aria-label="нашёл — верни — на главную">
+    <a class="logo" href="index.html" aria-label="нашёл — верни — на главную">
       <svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg>
       <span class="logo__text">нашёл — верни</span>
     </a>
@@ -29,9 +30,18 @@
 
     <div class="item-view-grid">
       <section class="item-view-photo-card">
-        <div class="item-view-photo">
+        <div class="item-view-photo" data-view-photo-wrap>
           <img src="assets/img/item-illustration-flat.png" alt="Иллюстрация вещи" data-view-photo>
+          <div class="item-view-photo__actions">
+            <label class="item-view-photo__btn" for="view-photo-input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3"/></svg>
+              Изменить фото
+            </label>
+            <input class="item-view-photo__input" id="view-photo-input" type="file" accept="image/*" data-view-photo-input aria-label="Изменить фотографию">
+            <button class="item-view-photo__btn item-view-photo__btn--remove" type="button" data-view-photo-remove hidden>Удалить</button>
+          </div>
         </div>
+        <p class="field__hint item-view-photo__hint">JPG, PNG или WebP до 25 МБ — фото изменится сразу</p>
       </section>
 
       <aside class="item-view-info">
@@ -59,6 +69,7 @@
   </div>
 </main>
 <div class="toast" data-toast-box role="status" aria-live="polite"></div>
-<script src="assets/js/app.js?v=my3ju02p"></script>
+<script src="assets/js/app.js?v=my3udt2x"></script>
+<script src="assets/js/notifications.js?v=my3udt2x"></script>
 </body>
 </html>

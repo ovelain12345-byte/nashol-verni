@@ -263,8 +263,8 @@ docker compose up -d --build
 docker compose ps
 ```
 
-- Миграции применяются автоматически при старте `web`.
-- Статика пересобирается внутри образа `caddy` при `--build`.
+- Миграции применяются автоматически при старте `web` (в том числе новые `accounts.0002_user_photo` и `core.0005_conversation_status_changed_by`).
+- Статика пересобирается внутри образа `caddy` при `--build` (для варианта с общим edge — внутри образа `web`; новые `assets/sounds/*.wav` и `assets/js/notifications.js` попадают в `collectstatic` автоматически).
 - Если меняли `tools/build.mjs` или шаблоны HTML, перед сборкой на сервере выполните
   `node tools/build.mjs` (нужен Node.js) **или** закоммитьте уже пересобранные HTML из локальной разработки —
   в репозитории лежат готовые HTML-файлы, и Docker берёт их как есть.

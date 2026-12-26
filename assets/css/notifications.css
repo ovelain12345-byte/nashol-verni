@@ -1,0 +1,174 @@
+/* Всплывающие уведомления (звук + иконка) для новых сообщений и статусов.
+   Подключаются и на страницах кабинета, и на главной. Цвета самодостаточны,
+   чтобы не зависеть от переменных конкретной страницы; тёмная тема — по
+   html[data-theme="dark"]. */
+
+.nv-notify-stack {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.nv-notify {
+  --nv-bg: #ffffff;
+  --nv-ink: #16161a;
+  --nv-muted: #6b6b72;
+  --nv-line: #eceae6;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 10px 12px 14px;
+  border: 1px solid var(--nv-line);
+  border-radius: 14px;
+  background: var(--nv-bg);
+  color: var(--nv-ink);
+  box-shadow: 0 18px 46px rgba(22, 22, 26, .16);
+  pointer-events: auto;
+  animation: nv-notify-in .28s cubic-bezier(.22, .61, .36, 1) both;
+}
+
+.nv-notify.is-leaving {
+  animation: nv-notify-out .22s ease both;
+}
+
+html[data-theme="dark"] .nv-notify {
+  --nv-bg: #20242c;
+  --nv-ink: #f2f3f5;
+  --nv-muted: #9d9ea1;
+  --nv-line: #2e323b;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .45);
+}
+
+.nv-notify__main {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nv-notify__main:hover .nv-notify__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nv-notify__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #efeaff;
+  color: #6b4eff;
+}
+
+.nv-notify--status .nv-notify__icon {
+  background: #e6f1e7;
+  color: #3f624b;
+}
+
+html[data-theme="dark"] .nv-notify__icon {
+  background: rgba(107, 78, 255, .2);
+  color: #c0b1ff;
+}
+
+html[data-theme="dark"] .nv-notify--status .nv-notify__icon {
+  background: rgba(63, 98, 75, .32);
+  color: #a6d5b2;
+}
+
+.nv-notify__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nv-notify__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.nv-notify__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+}
+
+.nv-notify__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  line-height: 1.36;
+  color: var(--nv-muted);
+  overflow-wrap: anywhere;
+}
+
+.nv-notify__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -2px -2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nv-muted);
+  cursor: pointer;
+}
+
+.nv-notify__close:hover {
+  background: rgba(22, 22, 26, .07);
+  color: var(--nv-ink);
+}
+
+html[data-theme="dark"] .nv-notify__close:hover {
+  background: rgba(255, 255, 255, .09);
+}
+
+.nv-notify__close svg {
+  width: 13px;
+  height: 13px;
+}
+
+@keyframes nv-notify-in {
+  from { opacity: 0; transform: translateY(-8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes nv-notify-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (max-width: 560px) {
+  .nv-notify-stack {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-notify,
+  .nv-notify.is-leaving {
+    animation: none;
+  }
+}
