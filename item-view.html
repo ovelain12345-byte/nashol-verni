@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вещь — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <script>(function(){try{var raw=localStorage.getItem('nv:theme');var t='system';if(raw){try{t=JSON.parse(raw);}catch(e){t=raw;}}if(t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.theme='dark';}}catch(e){}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=my3ju02p">
+</head>
+<body class="page page--app" data-page="item-view" data-auth-required="1">
+<header class="app-header app-header--focus">
+  <div class="container-app app-header__inner">
+    <a class="logo" href="dashboard.html" aria-label="нашёл — верни — на главную">
+      <svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg>
+      <span class="logo__text">нашёл — верни</span>
+    </a>
+  </div>
+</header>
+<main class="app-main">
+  <div class="container-app">
+    <a class="page-back" href="items.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+      Мои вещи
+    </a>
+    <h1 class="view-title" data-view-name>Название вещи</h1>
+
+    <div class="item-view-grid">
+      <section class="item-view-photo-card">
+        <div class="item-view-photo">
+          <img src="assets/img/item-illustration-flat.png" alt="Иллюстрация вещи" data-view-photo>
+        </div>
+      </section>
+
+      <aside class="item-view-info">
+        <span class="badge" data-view-status>Активен</span>
+
+        <div>
+          <div class="item-view-label">Описание</div>
+          <p class="item-view-desc" data-view-desc>Краткое описание вещи</p>
+        </div>
+
+        <div class="item-view-meta">
+          <div class="item-view-row"><span>Категория</span><strong data-view-category>—</strong></div>
+          <div class="item-view-row"><span>Дата добавления</span><strong data-view-date>—</strong></div>
+          <div class="item-view-row"><span>QR-код</span><strong data-view-qr-status>—</strong></div>
+          <div class="item-view-row"><span>Новые обращения</span><strong data-view-new-count>00</strong></div>
+        </div>
+
+        <a class="btn btn--dark btn--block" href="#" data-view-edit>Изменить</a>
+        <div class="item-view-actions">
+          <a class="btn btn--outline" href="#" data-view-qr>QR-код</a>
+          <a class="btn btn--outline" href="chats.html" data-view-chats>Чаты</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js?v=my3ju02p"></script>
+</body>
+</html>

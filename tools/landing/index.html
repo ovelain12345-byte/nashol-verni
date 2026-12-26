@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f8f5f4">
+<title>нашёл — верни — верните потерянное легко и быстро</title>
+<meta name="description" content="Сервис для возврата вещей с помощью уникальных QR-кодов. Создайте QR-код, прикрепите его к вещи — нашедший напишет вам, не зная вашего номера.">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/landing/landing.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-logo" viewBox="0 0 32 32"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+</svg>
+<div id="progress"></div>
+
+<header id="hdr">
+ <div class="bar">
+  <a class="logo" href="#hero"><svg><use href="#i-logo"/></svg>нашёл — верни</a>
+  <nav id="nav" aria-label="Основное меню">
+   <a href="#hero">Главная</a><a href="#about">О сервисе</a><a href="#shop">Магазин</a><a href="#support">Поддержка</a><i id="ink"></i>
+  </nav>
+  <div class="acts">
+   <a class="btn btn-dark btn-sm" href="login.html" id="loginBtn" aria-label="Войти или зарегистрироваться">Войти</a>
+   <button class="round" id="burger" aria-label="Меню" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg></button>
+  </div>
+ </div>
+</header>
+
+<main>
+<section id="hero">
+ <div class="pin" id="hpin">
+  <div id="shot"><div class="ph"><img id="photo" src="assets/landing/img/03596b4a55.webp" alt="Трое друзей, на рюкзаке одного из них бирка «Нашёл — верни»"></div></div>
+  <div id="htag">
+   <img class="tg" src="assets/landing/img/d811ff0fd0.webp" alt="">
+   <img class="ringimg" id="ringimg" src="assets/landing/img/5719df7d04.webp" alt="">
+   <div id="beam"></div>
+   <div class="brk" id="brk"><i></i><i></i><i></i><i></i></div>
+   <div class="pulse" id="pulse"></div>
+  </div>
+  <div class="copy" id="copy">
+   <h1><span class="ln" style="--i:0"><span>Верните</span></span><span class="ln" style="--i:1"><span>потерянное</span></span><span class="ln vi" style="--i:2"><span>легко и быстро</span></span></h1>
+   <p>Сервис для возврата вещей с помощью уникальных QR-кодов.</p>
+   <div class="cta-row">
+    <button class="btn btn-dark" data-open="dl-gen">Создать QR-код <svg class="ico"><use href="#i-arrow"/></svg></button>
+    <a class="btn btn-line" href="#how">Как это работает</a>
+   </div>
+  </div>
+  <div class="toast" id="toast"><div class="dot"><svg class="ico"><use href="#i-logo"/></svg></div><div><b>Бирка отсканирована</b><span>Кто-то нашёл вашу вещь</span></div></div>
+  <div class="hint" id="hint" aria-hidden="true"></div>
+
+  <div id="strip"><ul class="wrap">
+   <li style="--i:0"><svg class="ico"><path pathLength="100" d="M12 3l8 3v6c0 4.500-3.200 7.700-8 9-4.800-1.300-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></svg><div><b>Безопасно</b><span>Ваши данные под защитой</span></div></li>
+   <li style="--i:1"><svg class="ico"><path pathLength="100" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><div><b>Быстро</b><span>Возврат вещей в несколько кликов</span></div></li>
+   <li style="--i:2"><svg class="ico"><path pathLength="100" d="M12 12c-2-2.700-3.500-4-5.500-4a4 4 0 000 8c2 0 3.500-1.300 5.500-4s3.500-4 5.500-4a4 4 0 010 8c-2 0-3.500-1.300-5.500-4z"/></svg><div><b>Бесплатно</b><span>Базовый функционал без оплаты</span></div></li>
+   <li style="--i:3"><svg class="ico"><path pathLength="100" d="M12 3l9 4.500-9 4.500-9-4.500zM3 12l9 4.500 9-4.500M3 16.500L12 21l9-4.500"/></svg><div><b>Удобно</b><span>Один QR-код — для любых вещей</span></div></li>
+  </ul></div>
+
+  <div id="purple">
+   <div class="wrap">
+    <div>
+     <h2><span>Навёл камеру.</span><span>Написал.</span><span>Вернул.</span></h2>
+     <p>Нашедшему не нужно ставить приложение — достаточно камеры телефона.</p>
+    </div>
+    <div class="phone" id="phone1"><div class="scr"><div class="page">
+     <small>Вы отсканировали бирку</small>
+     <h4>Нашли вещь?<br>Спасибо!</h4>
+     <img class="shotimg" src="assets/landing/img/d584c8b80a.webp" alt="">
+     <div class="field"><small>Вещь</small><b>Чёрный рюкзак</b></div>
+     <small>Номер владельца скрыт. Напишите ему прямо здесь.</small>
+     <div class="pbtn alt">Написать владельцу</div>
+    </div></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<div class="marq" aria-hidden="true">
+ <div id="m1"></div>
+ <div id="m2" class="o"></div>
+</div>
+
+<section id="about">
+ <div class="pin"><div class="wrap">
+  <div class="kicker">О сервисе</div>
+  <p id="man">Потерять вещь может каждый. Вернуть — тоже легко. Повесьте бирку, и нашедший сможет написать вам, не зная вашего номера.</p>
+ </div></div>
+</section>
+
+<section id="spin" data-dark>
+ <div class="pin">
+  <h2>Маленькая бирка.<br><em>Большой шанс вернуть.</em></h2>
+  <canvas id="cv" width="720" height="720" aria-label="Вращающаяся металлическая бирка с QR-кодом"></canvas>
+  <div class="call c1"><i></i><b>Матовая сталь</b><span>Прочная и долговечная.</span></div>
+  <div class="call c2"><i></i><b>Свой QR-код</b><span>Создаётся в один клик и привязан к вашей вещи.</span></div>
+  <div class="call c3"><i></i><b>Подсказка на обороте</b><span>Нашедший сразу понимает, что делать.</span></div>
+  <div class="call c4"><i></i><b>Номер скрыт</b><span>Переписка идёт в чате на сайте.</span></div>
+  <div class="meter"><i id="meter"></i></div>
+ </div>
+</section>
+
+<section id="shop">
+ <div class="pin">
+  <div id="track">
+   <div class="intro">
+    <h2>Продукты<br>сервиса</h2>
+    <p>Решения для защиты и возврата ваших вещей</p>
+   </div>
+  </div>
+  <div class="rail"><i id="rail"></i></div>
+ </div>
+</section>
+
+<section id="how">
+ <div class="pin"><div class="wrap">
+  <div>
+   <h2>Как это работает</h2>
+   <p class="sub">Три простых шага к возврату вещей</p>
+   <ol class="steps" id="steps">
+    <li class="on"><svg class="ico"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><div><h3>Добавьте вещь</h3><p>Укажите информацию о своей вещи</p></div><i></i></li>
+    <li><svg class="ico"><path d="M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3M7 12h10"/></svg><div><h3>Получите QR-код</h3><p>Создайте уникальный код в один клик</p></div><i></i></li>
+    <li><svg class="ico"><path d="M21 3L3 10.500l7 3 3 7zM10 13.500L21 3"/></svg><div><h3>Верните вещь домой</h3><p>Нашедший отсканирует код и свяжется с вами</p></div><i></i></li>
+   </ol>
+  </div>
+  <div class="phone" id="phone2"><div class="scr">
+   <div class="page">
+    <small>Шаг 1 из 3</small><h4>Новая вещь</h4>
+    <img class="shotimg" src="assets/landing/img/d584c8b80a.webp" alt="">
+    <div class="field"><small>Название</small><b id="typed"></b></div>
+    <div class="chips"><span class="on">Рюкзак</span><span>Ключи</span><span>Чемодан</span><span>Другое</span></div>
+    <div class="pbtn">Добавить вещь</div>
+   </div>
+   <div class="page off-r">
+    <small>Шаг 2 из 3</small><h4>Ваш QR-код готов</h4>
+    <div class="qrbox"><canvas id="qr2" width="290" height="290"></canvas></div>
+    <small>Распечатайте сами или закажите бирку.</small>
+    <div class="pbtn">Заказать бирку</div>
+   </div>
+   <div class="page off-r">
+    <div class="notif"><img src="assets/landing/img/d584c8b80a.webp" alt=""><div><b>Чёрный рюкзак</b><br><small>Чат с нашедшим</small></div></div>
+    <div class="msg">Здравствуйте! Нашёл ваш рюкзак у входа в метро.</div>
+    <div class="msg me">Ого, спасибо! Где вам удобно встретиться?</div>
+    <div class="msg">Могу сегодня в 18:00 там же.</div>
+    <div class="msg me">Отлично, буду!</div>
+    <div class="pbtn alt">Вещь возвращена</div>
+   </div>
+  </div></div>
+ </div></div>
+</section>
+
+<section id="use">
+ <div class="wrap">
+  <div class="head rv"><h2>Где это<br>пригодится</h2><p>Для вещей, которые важно не терять</p></div>
+  <div class="acc" id="acc">
+   <figure class="tile on" style="--i:0" tabindex="0"><img src="assets/landing/img/d584c8b80a.webp" alt="Бирка на молнии рюкзака"><figcaption><svg class="ico"><path d="M10.500 13.500L3 11l2-2 6 .500L15.500 5c1-1 2.800-1.500 3.500-.800s.200 2.500-.800 3.500L14.500 12l.500 6-2 2-2.500-6.500z"/></svg><div><span>В путешествиях</span><em>Рюкзак потерялся в дороге — нашедший напишет вам.</em></div></figcaption></figure>
+   <figure class="tile" style="--i:1" tabindex="0"><img src="assets/landing/img/37a2e9673e.webp" alt="Бирка на ручке чемодана"><figcaption><svg class="ico"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 016 0v2"/></svg><div><span>В повседневной жизни</span><em>Сумки и чемоданы с понятным способом связи.</em></div></figcaption></figure>
+   <figure class="tile" style="--i:2" tabindex="0"><img src="assets/landing/img/e5596ff218.webp" alt="Ключи с биркой"><figcaption><svg class="ico"><circle cx="8" cy="15" r="5"/><path d="M11.500 11.500L21 2M16 7l3 3"/></svg><div><span>Для ценных вещей</span><em>Ключи вернутся, а адрес на них писать не нужно.</em></div></figcaption></figure>
+   <figure class="tile" style="--i:3" tabindex="0"><img src="assets/landing/img/9f44b32a3b.webp" alt="Бирка на раме велосипеда"><figcaption><svg class="ico"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h6l2 8M10 8l4 8H6M9 5h3M16 8l-1-3h3"/></svg><div><span>Для спорта и хобби</span><em>Велосипед, инвентарь, кейсы с техникой.</em></div></figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section id="banner">
+ <div class="pin">
+  <div id="bbox" data-dark>
+   <img id="bimg" src="assets/landing/img/f1f112c851.webp" alt="Металлическая бирка на фиолетовом камне">
+   <div class="shade"></div>
+   <div class="wrap">
+    <h2>Сделайте свои вещи возвращаемыми</h2>
+    <p>Создайте QR-код, прикрепите его к вещи и будьте уверены, что её вернут.</p>
+    <button class="btn btn-light" data-open="dl-gen">Создать QR-код <svg class="ico"><use href="#i-arrow"/></svg></button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="support">
+ <div class="wrap faq">
+  <div class="l rv"><h2>Частые вопросы</h2><p>Ответы на популярные вопросы о сервисе</p></div>
+  <div id="faq">
+   <div class="q rv"><button aria-expanded="false">Как работает сервис?<i class="pl"></i></button><div class="a"><div><p>Вы добавляете вещь, получаете QR-код и крепите его. Нашедший сканирует код камерой и пишет вам.</p></div></div></div>
+   <div class="q rv"><button aria-expanded="false">Это бесплатно?<i class="pl"></i></button><div class="a"><div><p>Базовые функции бесплатны. Бирки и трекеры покупаются отдельно.</p></div></div></div>
+   <div class="q rv"><button aria-expanded="false">Какие вещи можно добавлять?<i class="pl"></i></button><div class="a"><div><p>Любые, на которые можно повесить бирку или наклеить код: ключи, рюкзак, чемодан, ноутбук, велосипед, одежду.</p></div></div></div>
+   <div class="q rv"><button aria-expanded="false">Что делать, если я нашёл вещь?<i class="pl"></i></button><div class="a"><div><p>Наведите камеру телефона на код и напишите владельцу. Ставить приложение не нужно.</p></div></div></div>
+   <div class="q rv"><button aria-expanded="false">Как обеспечивается безопасность данных?<i class="pl"></i></button><div class="a"><div><p>Нашедший не видит ваш номер телефона: переписка идёт в чате на сайте.</p></div></div></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap fr">
+  <a class="logo" href="#hero"><svg><use href="#i-logo"/></svg>нашёл — верни</a>
+  <div class="soc">
+   <a href="https://t.me/III_cult" target="_blank" rel="noopener noreferrer" aria-label="Telegram — @III_cult" title="Telegram: @III_cult"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.900 4.300L18.700 19.400c-.200 1-.900 1.300-1.800.800l-4.900-3.600-2.400 2.300c-.300.300-.500.500-1 .500l.300-5 9.100-8.200c.4-.4-.1-.5-.6-.2L6.200 13.100l-4.800-1.500c-1-.3-1-1 .2-1.500l18.900-7.300c.9-.3 1.700.2 1.400 1.500z"/></svg></a>
+   <a href="offer.html" aria-label="Публичная оферта и политика конфиденциальности" title="Публичная оферта и политика конфиденциальности"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M12 6.6C10.3 5.2 8.3 4.6 5.8 4.6H3.4v13.2h2.4c2.5 0 4.5.6 6.2 2 1.7-1.4 3.7-2 6.2-2h2.4V4.6h-2.4c-2.5 0-4.5.6-6.2 2Z"/><path d="M12 6.6v13.2"/></svg></a>
+  </div>
+ </div>
+ <div class="giant" aria-hidden="true">нашёл — верни</div>
+</footer>
+
+<dialog id="dl-prod" aria-label="О товаре"><button class="x" aria-label="Закрыть">×</button><div class="pd"><img id="pd-img" alt=""><div><h3 id="pd-name"></h3><p id="pd-text"></p><button class="btn btn-dark" data-open="dl-gen">Создать QR-код <svg class="ico"><use href="#i-arrow"/></svg></button></div></div></dialog>
+
+<dialog id="dl-login" aria-label="Вход и регистрация"><button class="x" aria-label="Закрыть">×</button><div class="auth">
+ <div class="auth-view" data-auth-view="login">
+  <h3>Войти</h3><p class="auth__sub">Чтобы управлять своими вещами и отвечать нашедшим.</p>
+  <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+   <button type="button" role="tab" aria-selected="true" class="on" data-auth-tab="login">Вход</button>
+   <button type="button" role="tab" aria-selected="false" data-auth-tab="register">Регистрация</button>
+  </div>
+  <form data-auth-form="login" novalidate>
+   <label class="fld"><span>Электронная почта</span><input class="inp" type="email" name="email" placeholder="name@mail.ru" autocomplete="email" required></label>
+   <label class="fld"><span>Пароль</span><input class="inp" type="password" name="password" placeholder="••••••••" autocomplete="current-password" required></label>
+   <div class="auth__row"><button class="auth__link" type="button" data-auth-forgot>Забыли пароль?</button></div>
+   <p class="auth__error" role="alert" hidden></p>
+   <button class="btn btn-dark" type="submit">Войти <svg class="ico"><use href="#i-arrow"/></svg></button>
+   <p class="auth__switch">Нет аккаунта? <button type="button" data-auth-tab="register">Создать аккаунт</button></p>
+  </form>
+ </div>
+ <div class="auth-view" data-auth-view="register" hidden>
+  <h3>Регистрация</h3><p class="auth__sub">Создайте аккаунт, чтобы добавлять вещи и получать сообщения от нашедших.</p>
+  <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+   <button type="button" role="tab" aria-selected="false" data-auth-tab="login">Вход</button>
+   <button type="button" role="tab" aria-selected="true" class="on" data-auth-tab="register">Регистрация</button>
+  </div>
+  <form data-auth-form="register" novalidate>
+   <label class="fld"><span>Имя</span><input class="inp" type="text" name="name" placeholder="Ваше имя" autocomplete="name" maxlength="150" required></label>
+   <label class="fld"><span>Электронная почта</span><input class="inp" type="email" name="email" placeholder="name@mail.ru" autocomplete="email" required></label>
+   <label class="fld"><span>Пароль</span><input class="inp" type="password" name="password" placeholder="Минимум 8 символов" autocomplete="new-password" minlength="8" required></label>
+   <label class="fld"><span>Повтор пароля</span><input class="inp" type="password" name="repeat" placeholder="Повторите пароль" autocomplete="new-password" minlength="8" required></label>
+   <label class="chk"><input type="checkbox" name="terms" required><span>Согласен с <a href="offer.html" target="_blank" rel="noopener">условиями оферты</a></span></label>
+   <label class="chk"><input type="checkbox" name="privacy" required><span>Даю согласие на <a href="privacy.html" target="_blank" rel="noopener">обработку персональных данных</a></span></label>
+   <p class="auth__error" role="alert" hidden></p>
+   <button class="btn btn-dark" type="submit">Зарегистрироваться <svg class="ico"><use href="#i-arrow"/></svg></button>
+   <p class="auth__switch">Уже есть аккаунт? <button type="button" data-auth-tab="login">Войти</button></p>
+  </form>
+ </div>
+ <div class="auth-view" data-auth-view="forgot" hidden>
+  <h3>Восстановление пароля</h3>
+  <p class="auth__sub">Сброс пароля по почте пока не подключён. Напишите нам в Telegram — поможем восстановить доступ к аккаунту.</p>
+  <div class="auth__forgot">
+   <a class="btn btn-dark" href="https://t.me/III_cult" target="_blank" rel="noopener noreferrer">Написать в Telegram <svg class="ico"><use href="#i-arrow"/></svg></a>
+   <p class="auth__switch"><button type="button" data-auth-back>Вернуться ко входу</button></p>
+  </div>
+ </div>
+</div></dialog>
+
+<dialog id="dl-gen" aria-label="Предпросмотр бирки"><button class="x" aria-label="Закрыть">×</button><div class="gen">
+ <div class="stage"><canvas id="gtag" width="620" height="1000"></canvas></div>
+ <div class="f">
+  <h3>Предпросмотр бирки</h3><p>Напишите название вещи — покажем, как она будет выглядеть.</p>
+  <input class="inp" id="gname" value="Мой рюкзак" maxlength="24" aria-label="Название вещи">
+  <div class="chips" id="gmat"><button class="on" data-m="0">Металл</button><button data-m="1">Пластик</button><button data-m="2">Текстиль</button></div>
+  <p class="note">Это предпросмотр. Настоящий QR-код со ссылкой на страницу вашей вещи создаётся в личном кабинете — после добавления вещи.</p>
+  <button class="btn btn-dark" type="button" id="gsubmit">Создать QR-код <svg class="ico"><use href="#i-arrow"/></svg></button>
+ </div>
+</div></dialog>
+
+
+<script src="assets/landing/landing.js"></script>
+</body>
+</html>

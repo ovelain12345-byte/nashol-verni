@@ -735,8 +735,8 @@
         <span class="table-cell">${esc(formatDate(item.created_at))}</span>
         <span><span class="badge${active ? '' : ' badge--muted'}">${active ? 'Активен' : 'Отключён'}</span></span>
         <span class="table-actions">
-          <a href="${esc(item.public_path)}">Открыть</a>
-          <a href="add-item.html?id=${encodeURIComponent(item.id)}">Изменить</a>
+          <a href="item-view.html?id=${encodeURIComponent(item.id)}">Открыть</a>
+          <a href="edit-item.html?id=${encodeURIComponent(item.id)}">Изменить</a>
           <a href="qr-code.html?id=${encodeURIComponent(item.id)}">QR-код</a>
         </span>
       </div>`;
@@ -853,6 +853,15 @@
       } else {
         toast('Вещь не найдена');
       }
+    }
+
+    if (!editing && !editId) {
+      // Название можно передать с главной из предпросмотра бирки:
+      // add-item.html?name=... — подставляем в поле, остальное пользователь
+      // заполняет в обычной форме.
+      const prefillName = (params.get('name') || '').trim().slice(0, 120);
+      const nameInput = form.querySelector('[name="name"]');
+      if (prefillName && nameInput) nameInput.value = prefillName;
     }
 
     let photoData = editing && editing.photo ? editing.photo : '';
@@ -980,6 +989,193 @@
     if (orderLink) orderLink.href = 'order-tag.html?id=' + encodeURIComponent(item.id);
     document.title = item.name + ' — QR-код — нашёл — верни';
     if (params.get('saved')) toast('Вещь сохранена');
+  }
+
+  /* ---------------------------------------------------------------------
+     Карточка вещи в кабинете
+     --------------------------------------------------------------------- */
+  async function initItemView() {
+    if (page !== 'item-view') return;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const nameEl = $('[data-view-name]');
+    const photoEl = $('[data-view-photo]');
+    const statusEl = $('[data-view-status]');
+    const descEl = $('[data-view-desc]');
+    const categoryEl = $('[data-view-category]');
+    const dateEl = $('[data-view-date]');
+    const qrStatusEl = $('[data-view-qr-status]');
+    const countEl = $('[data-view-new-count]');
+    const editLink = $('[data-view-edit]');
+    const qrLink = $('[data-view-qr]');
+    const chatsLink = $('[data-view-chats]');
+
+    if (!isAuthed()) return;
+    if (!id) { go('items.html'); return; }
+
+    const result = await apiRequest(`/api/items/${encodeURIComponent(id)}/`);
+    if (!result.available) { toast('Сервер недоступен'); return; }
+    if (!result.ok || !result.data || !result.data.item) {
+      toast('Вещь не найдена');
+      window.setTimeout(() => go('items.html'), 400);
+      return;
+    }
+
+    const item = result.data.item;
+    const active = item.status === 'active';
+
+    if (nameEl) nameEl.textContent = item.name || 'Название вещи';
+    if (photoEl) {
+      photoEl.src = item.photo || 'assets/img/item-illustration-flat.png';
+      photoEl.alt = item.name || 'Фотография вещи';
+    }
+    if (statusEl) {
+      statusEl.textContent = active ? 'Активен' : 'Отключён';
+      statusEl.className = 'badge' + (active ? '' : ' badge--muted');
+    }
+    if (descEl) descEl.textContent = item.description || 'Описание не добавлено';
+    if (categoryEl) categoryEl.textContent = item.category || '—';
+    if (dateEl) dateEl.textContent = formatDate(item.created_at) || '—';
+    if (qrStatusEl) qrStatusEl.textContent = active ? 'Активен' : 'Отключён';
+    if (editLink) editLink.href = 'edit-item.html?id=' + encodeURIComponent(item.id);
+    if (qrLink) qrLink.href = 'qr-code.html?id=' + encodeURIComponent(item.id);
+
+    let newCount = 0;
+    let firstChatId = null;
+    const chatsResult = await apiRequest('/api/chats/');
+    if (chatsResult.available && chatsResult.ok && chatsResult.data && Array.isArray(chatsResult.data.chats)) {
+      const itemChats = chatsResult.data.chats.filter((chat) => chat.item && chat.item.id === item.id);
+      newCount = itemChats.filter((chat) => chat.status === 'new').length;
+      if (itemChats.length) firstChatId = itemChats[0].id;
+    }
+    if (countEl) countEl.textContent = String(newCount).padStart(2, '0');
+    if (chatsLink) chatsLink.href = firstChatId ? 'chats.html?c=' + encodeURIComponent(firstChatId) : 'chats.html';
+
+    document.title = (item.name || 'Вещь') + ' — нашёл — верни';
+  }
+
+  /* ---------------------------------------------------------------------
+     Редактирование вещи
+     --------------------------------------------------------------------- */
+  async function initEditItem() {
+    const form = $('form[data-form="edit-item"]');
+    if (!form) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    if (!isAuthed()) return;
+    if (!id) { go('items.html'); return; }
+
+    const result = await apiRequest(`/api/items/${encodeURIComponent(id)}/`);
+    if (!result.available) { toast('Сервер недоступен'); return; }
+    if (!result.ok || !result.data || !result.data.item) {
+      toast('Вещь не найдена');
+      window.setTimeout(() => go('items.html'), 400);
+      return;
+    }
+
+    const item = result.data.item;
+    const nameInput = form.querySelector('[name="name"]');
+    const categorySelect = form.querySelector('[name="category"]');
+    const descriptionInput = form.querySelector('[name="description"]');
+    const photoInput = $('[data-edit-photo-input]');
+    const photoEl = $('[data-edit-photo]');
+    const photoRemove = $('[data-edit-photo-remove]');
+    const backLink = $('[data-edit-back]');
+    const cancelLink = $('[data-edit-cancel]');
+    const fallbackPhoto = 'assets/img/item-illustration-flat.png';
+
+    if (nameInput) nameInput.value = item.name || '';
+    if (categorySelect) categorySelect.value = item.category || '';
+    if (descriptionInput) descriptionInput.value = item.description || '';
+    if (backLink) backLink.href = 'items.html';
+    if (cancelLink) cancelLink.href = 'item-view.html?id=' + encodeURIComponent(item.id);
+
+    let photoData = item.photo || '';
+
+    function showPhoto(src) {
+      if (!photoEl) return;
+      photoEl.src = src || fallbackPhoto;
+      photoEl.alt = item.name ? 'Фотография вещи «' + item.name + '»' : 'Фотография вещи';
+    }
+    showPhoto(photoData);
+
+    if (photoInput) {
+      photoInput.addEventListener('change', () => {
+        const file = photoInput.files && photoInput.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { toast('Выберите изображение'); photoInput.value = ''; return; }
+        if (file.size > 900 * 1024) { toast('Файл слишком большой (до 900 КБ)'); photoInput.value = ''; return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          photoData = String(reader.result || '');
+          showPhoto(photoData);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (photoRemove) {
+      photoRemove.addEventListener('click', () => {
+        photoData = '';
+        if (photoInput) photoInput.value = '';
+        showPhoto('');
+        toast('Фото удалено');
+      });
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!validateForm(form)) return;
+
+      const data = new FormData(form);
+      const payload = {
+        name: String(data.get('name') || '').trim(),
+        category: String(data.get('category') || ''),
+        description: String(data.get('description') || '').trim(),
+        photo: photoData || '',
+      };
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn && submitBtn.disabled) return;
+      if (submitBtn) {
+        submitBtn.dataset.originalLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Сохраняем…';
+      }
+      const restore = () => {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          if (submitBtn.dataset.originalLabel) submitBtn.textContent = submitBtn.dataset.originalLabel;
+        }
+      };
+
+      const saveResult = await apiRequest(`/api/items/${encodeURIComponent(item.id)}/`, {
+        method: 'PATCH',
+        body: payload,
+      });
+      if (!saveResult.available) {
+        restore();
+        toast('Сервер недоступен. Запустите Django-сервер.');
+        return;
+      }
+      if (saveResult.ok && saveResult.data && saveResult.data.ok) {
+        toast('Изменения сохранены');
+        go('item-view.html?id=' + encodeURIComponent(item.id));
+        return;
+      }
+
+      restore();
+      const errorData = saveResult.data || {};
+      if (errorData.errors && typeof errorData.errors === 'object') {
+        Object.keys(errorData.errors).forEach((field) => {
+          const control = form.querySelector(`[name="${field}"]`);
+          if (control) markInvalid(control, true);
+        });
+      }
+      toast(errorData.message || 'Не удалось сохранить изменения');
+    });
+
+    document.title = 'Редактирование — нашёл — верни';
   }
 
   /* ---------------------------------------------------------------------
@@ -2476,6 +2672,8 @@
     initItems();
     initAddItem();
     initQr();
+    initItemView();
+    initEditItem();
     initOrder();
     initPublicItem();
     initChats();

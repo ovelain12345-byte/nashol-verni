@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактирование — нашёл — верни</title>
+  <meta name="description" content="">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <script>(function(){try{var raw=localStorage.getItem('nv:theme');var t='system';if(raw){try{t=JSON.parse(raw);}catch(e){t=raw;}}if(t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.theme='dark';}}catch(e){}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=my3ju02p">
+</head>
+<body class="page page--app" data-page="edit-item" data-auth-required="1">
+<header class="app-header app-header--focus">
+  <div class="container-app app-header__inner">
+    <a class="logo" href="dashboard.html" aria-label="нашёл — верни — на главную">
+      <svg class="logo__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 15V10.8c0-2.1 1.7-3.8 3.8-3.8h6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M25.5 17v4.2c0 2.1-1.7 3.8-3.8 3.8h-6.7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 9.6l2 4.4 4.4 2-4.4 2-2 4.4-2-4.4-4.4-2 4.4-2z" fill="currentColor"/></svg>
+      <span class="logo__text">нашёл — верни</span>
+    </a>
+  </div>
+</header>
+<main class="app-main">
+  <div class="container-app">
+    <a class="page-back" href="items.html" data-edit-back>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+      Мои вещи
+    </a>
+    <h1 class="view-title">Редактирование</h1>
+
+    <div class="edit-item-grid">
+      <section class="edit-photo-card">
+        <div class="edit-photo">
+          <img src="assets/img/item-illustration-flat.png" alt="Фотография вещи" data-edit-photo>
+        </div>
+        <div class="edit-photo-actions">
+          <label class="btn btn--outline" for="edit-photo-input">Заменить фото</label>
+          <input class="edit-photo-input" id="edit-photo-input" type="file" accept="image/*" data-edit-photo-input aria-label="Заменить фотографию">
+          <button class="btn btn--outline" type="button" data-edit-photo-remove>Удалить фото</button>
+        </div>
+      </section>
+
+      <form class="edit-form-card" data-form="edit-item" novalidate>
+        <label class="field">
+          <span class="field__label">Название</span>
+          <input class="field__control" type="text" name="name" maxlength="60" autocomplete="off" required>
+        </label>
+        <label class="field">
+          <span class="field__label">Категория</span>
+          <select class="field__control" name="category" required>
+            <option value="" selected disabled>Выберите категорию</option>
+            <option>Аксессуары</option>
+            <option>Электроника</option>
+            <option>Документы</option>
+            <option>Одежда</option>
+            <option>Другое</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Описание</span>
+          <textarea class="field__control field__control--area" name="description" maxlength="200" placeholder="Короткое описание вещи"></textarea>
+        </label>
+
+        <button class="btn btn--dark btn--block" type="submit">Сохранить изменения</button>
+        <a class="btn btn--outline btn--block" href="items.html" data-edit-cancel>Отмена</a>
+      </form>
+    </div>
+  </div>
+</main>
+<div class="toast" data-toast-box role="status" aria-live="polite"></div>
+<script src="assets/js/app.js?v=my3ju02p"></script>
+</body>
+</html>

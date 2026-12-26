@@ -267,6 +267,26 @@ class PagesAndAdminTests(TestCase):
             self.assertEqual(response.status_code, 200, url)
         self.assertContains(self.client.get("/login.html"), "Вход")
 
+    def test_new_landing_is_served_and_wired(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "assets/landing/landing.css")
+        self.assertContains(response, "assets/landing/landing.js")
+        self.assertContains(response, "https://t.me/III_cult")
+        self.assertContains(response, 'href="offer.html"')
+        self.assertContains(response, 'id="loginBtn"')
+        self.assertContains(response, 'id="i-logo"')
+        # Старые элементы макета, которые убрали по требованию
+        for absent in ("Перейти в магазин", "ВКонтакте", "YouTube", 'data-open="dl-login"', "Получить код"):
+            self.assertNotContains(response, absent)
+        for asset in (
+            "/assets/landing/landing.css",
+            "/assets/landing/landing.js",
+            "/assets/landing/img/03596b4a55.webp",
+            "/assets/landing/fonts/nv-text-400.woff",
+        ):
+            self.assertEqual(self.client.get(asset).status_code, 200, asset)
+
     def test_admin_requires_login(self):
         response = self.client.get("/admin/")
         self.assertEqual(response.status_code, 302)
