@@ -9,10 +9,12 @@ from pathlib import Path
 from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_safe
 
 
-@require_GET
+# require_safe = GET и HEAD: HEAD нужен для curl -I, мониторинга и проверки
+# доступности (браузеру для страниц достаточно GET).
+@require_safe
 @ensure_csrf_cookie
 def serve_page(request, page="index.html"):
     """Отдать HTML-файл из FRONTEND_DIR (только файлы из корня, только .html)."""

@@ -29,9 +29,8 @@ xn----7sbhkcsrng3a6f.xn--p1ai {
 	}
 }
 
-# www.нашел-верни.рф — если добавишь A/CNAME на этот же сервер, раскомментируй блок
-# и перезагрузи edge-caddy (не забудь www в DJANGO_ALLOWED_HOSTS/CSRF в .env):
-#
-# www.xn----7sbhkcsrng3a6f.xn--p1ai {
-# 	redir https://xn----7sbhkcsrng3a6f.xn--p1ai{uri} permanent
-# }
+# www.нашел-верни.рф: A-запись www должна указывать на тот же IP сервера.
+# Caddy сам выпустит сертификат для www и будет редиректить на основной домен.
+www.xn----7sbhkcsrng3a6f.xn--p1ai {
+	redir https://xn----7sbhkcsrng3a6f.xn--p1ai{uri} permanent
+}

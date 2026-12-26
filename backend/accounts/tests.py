@@ -267,6 +267,10 @@ class PagesAndAdminTests(TestCase):
             self.assertEqual(response.status_code, 200, url)
         self.assertContains(self.client.get("/login.html"), "Вход")
 
+    def test_head_requests_supported(self):
+        for url in ("/", "/offer.html", "/login.html", "/assets/css/style.css"):
+            self.assertEqual(self.client.head(url).status_code, 200, url)
+
     def test_new_landing_is_served_and_wired(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)

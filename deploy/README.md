@@ -191,7 +191,8 @@ curl -s https://xn----7sbhkcsrng3a6f.xn--p1ai/api/auth/me/
   собрана в образе `web`;
 - TLS, сертификат и домен обслуживает существующий `edge-caddy`, он проксирует наш домен
   на `nashol-web:8000`;
-- в `edge-caddy` добавляется один файл сайта — [`deploy/edge/nashol.caddy`](edge/nashol.caddy).
+- в `edge-caddy` добавляется один файл сайта — [`deploy/edge/nashol.caddy`](edge/nashol.caddy); в нём уже настроены
+  основной домен и редирект с `www` (A-запись `www` должна указывать на тот же IP сервера).
 
 Порядок (пример для `/home/adminmg/nashol-verni` и `/home/adminmg/edge`):
 
