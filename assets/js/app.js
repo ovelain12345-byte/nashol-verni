@@ -217,6 +217,7 @@
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5 21 3Z"/></svg>',
     shield: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5.5 5.8v5.4c0 4.1 2.7 7.2 6.5 8.8 3.8-1.6 6.5-4.7 6.5-8.8V5.8L12 3Z"/></svg>',
     check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.3 4.3L19 7"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 6-6 6 6 6"/></svg>',
   };
 
   /* ---------------------------------------------------------------------
@@ -2148,7 +2149,21 @@
     const listEl = $('[data-chat-list]');
     const windowEl = $('[data-chat-window]');
     const tabsEl = $('[data-chat-tabs]');
+    const layoutEl = $('.chats-layout');
     if (!modeEl || !listEl || !windowEl || !tabsEl) return;
+
+    /* На узких экранах показываем либо список чатов, либо открытый чат
+       (как в мессенджере): выбор чата открывает переписку, «Назад» возвращает список. */
+    const mobileChatQuery = window.matchMedia ? window.matchMedia('(max-width: 900px)') : null;
+    function setChatOpen(open) {
+      if (!layoutEl) return;
+      layoutEl.classList.toggle('is-chat-open', !!open);
+    }
+    function scrollToChats() {
+      if (!layoutEl) return;
+      const top = layoutEl.getBoundingClientRect().top + window.scrollY - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
 
     const chatMode = modeEl.dataset.chatMode || 'all';
     const isFinder = chatMode === 'finder';
@@ -2258,6 +2273,7 @@
           ? `<span class="chat-finder-item"><img src="${esc(item.photo)}" alt=""></span>`
           : '<span class="chat-finder-item"><img src="assets/img/item-illustration.png" alt=""></span>';
         header = `<header class="chat-head">
+          <button class="chat-back" type="button" data-chat-back aria-label="К списку чатов">${ICONS.back}</button>
           ${thumb}
           <div class="chat-head__body">
             <div class="chat-head__name">${esc(item.name || 'Вещь')}</div>
@@ -2271,6 +2287,7 @@
       } else {
         const initial = esc((chat.finder_name || chat.name || 'Н').trim().charAt(0).toUpperCase());
         header = `<header class="chat-head">
+          <button class="chat-back" type="button" data-chat-back aria-label="К списку чатов">${ICONS.back}</button>
           <span class="chat-head__avatar">${initial}</span>
           <div class="chat-head__body">
             <div class="chat-head__name">${esc(chat.finder_name || chat.name)}</div>
@@ -2463,8 +2480,10 @@
       const item = event.target.closest('[data-chat-id]');
       if (!item) return;
       activeId = Number(item.dataset.chatId);
+      setChatOpen(true);
       renderList();
       await loadDetail(activeId);
+      if (mobileChatQuery && mobileChatQuery.matches) scrollToChats();
     });
 
     tabsEl.addEventListener('click', async (event) => {
@@ -2477,6 +2496,13 @@
     });
 
     windowEl.addEventListener('click', async (event) => {
+      if (event.target.closest('[data-chat-back]')) {
+        event.preventDefault();
+        setChatOpen(false);
+        renderList();
+        if (mobileChatQuery && mobileChatQuery.matches) scrollToChats();
+        return;
+      }
       const returnBtn = event.target.closest('[data-return-item]');
       if (!returnBtn || !activeId) return;
       event.preventDefault();
@@ -2538,7 +2564,8 @@
     });
 
     await loadList();
-    if (requestedId && chats.some((chat) => chat.id === requestedId)) {
+    const hasRequestedChat = !!(requestedId && chats.some((chat) => chat.id === requestedId));
+    if (hasRequestedChat) {
       const requested = chats.find((chat) => chat.id === requestedId);
       setActiveTab(requested.status);
       activeId = requestedId;
@@ -2552,6 +2579,9 @@
     }
     renderList();
     await loadDetail(activeId);
+    // На телефоне чат открывается сразу только по прямой ссылке ?c=…
+    // (например, из уведомления); иначе сначала показываем список чатов.
+    setChatOpen(hasRequestedChat);
 
     window.setInterval(pollActive, DETAIL_POLL_MS);
     window.setInterval(pollList, LIST_POLL_MS);

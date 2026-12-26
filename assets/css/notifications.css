@@ -159,11 +159,13 @@ html[data-theme="dark"] .nv-notify__close:hover {
 
 @media (max-width: 560px) {
   .nv-notify-stack {
-    top: 10px;
+    /* Ниже фиксированной шапки, чтобы карточка не перекрывала навигацию */
+    top: calc(92px + env(safe-area-inset-top, 0px));
     right: 10px;
     left: 10px;
     width: auto;
   }
+  .nv-notify__close { width: 34px; height: 34px; margin: -4px -4px 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

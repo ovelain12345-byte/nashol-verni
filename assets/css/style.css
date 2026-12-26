@@ -1918,6 +1918,204 @@ html[data-theme="dark"] .profile-avatar__remove:hover { color: var(--ink); }
 
 @media (max-width: 560px) {
   .item-view-photo__actions { right: 8px; bottom: 8px; left: 8px; gap: 6px; }
-  .item-view-photo__btn { height: 36px; padding: 0 10px; font-size: 12px; }
+  .item-view-photo__btn { height: 40px; padding: 0 12px; font-size: 12.5px; }
   .item-view-photo__hint { font-size: 11px; }
+  .chat-back { width: 40px; height: 40px; }
+}
+
+/* ==========================================================================
+   МОБИЛЬНАЯ ВЕРСИЯ: списки, чаты, обзор и формы
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  /* --- «Мои вещи»: таблица превращается в удобные карточки --- */
+  .table-card { margin-top: 18px; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+  .table-row--head { display: none; }
+  .table-row--item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name status"
+      "category date"
+      "actions actions";
+    align-items: center;
+    gap: 5px 12px;
+    min-height: 0;
+    margin-bottom: 12px;
+    padding: 15px 16px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .table-row--item:hover { background: var(--surface); }
+  .table-row--item > :nth-child(1) { grid-area: name; }
+  .table-row--item > :nth-child(2) { grid-area: category; }
+  .table-row--item > :nth-child(3) { grid-area: date; justify-self: end; }
+  .table-row--item > :nth-child(4) { display: block; grid-area: status; justify-self: end; align-self: start; }
+  .table-row--item > :nth-child(5) {
+    display: block;
+    grid-area: actions;
+    margin-top: 9px;
+    padding-top: 11px;
+    border-top: 1px solid var(--line-2);
+  }
+  .table-row--item .table-name { font-size: 17px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  .table-row--item .table-cell { font-size: 13px; line-height: 1.3; }
+  .table-actions { gap: 8px; flex-wrap: nowrap; }
+  .table-actions a {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .table-actions a:hover { opacity: 1; background: var(--bg-warm); text-decoration: none; }
+  .table-card .empty-state { border: 1px dashed var(--line-strong); border-radius: 14px; background: var(--surface); padding: 34px 20px; }
+
+  /* --- Чаты: на телефоне список и переписка — по очереди, с кнопкой «Назад» --- */
+  .chats-layout { grid-template-columns: 1fr; height: auto; margin-top: 16px; gap: 14px; }
+  .chats-layout .chat-window { display: none; }
+  .chats-layout.is-chat-open .chat-list-card { display: none; }
+  .chats-layout.is-chat-open .chat-window {
+    display: flex;
+    height: calc(100vh - 150px);
+    height: calc(100dvh - 150px);
+    min-height: 500px;
+  }
+  .chat-list-card { max-height: none; height: auto; padding: 22px 14px 14px 18px; }
+  .chat-list { max-height: 58vh; }
+  .chat-back { display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+  .chat-back svg { width: 16px; height: 16px; }
+  html[data-theme="dark"] .chat-back { background: var(--surface-2); }
+  .chat-head { gap: 11px; }
+
+  /* --- Обзор: компактные карточки без пустых «дыр» --- */
+  .dash-grid { gap: 16px; margin-top: 24px; }
+  .panel { min-height: 0; padding: 22px 20px 12px; }
+  .panel__list { margin-top: 8px; }
+  .list-row { align-items: flex-start; gap: 10px; padding: 13px 0; }
+  .list-row .badge { flex: none; margin-top: 2px; }
+  .list-row__title { font-size: 15px; line-height: 1.3; }
+  .list-row__sub { font-size: 13px; line-height: 1.35; }
+
+  /* --- Фильтры и поиск на узких экранах --- */
+  .toolbar { gap: 10px; }
+  .toolbar .search { width: 100%; height: 46px; }
+  .pill { height: 42px; padding: 0 18px; font-size: 13px; }
+  .filter__menu { max-width: calc(100vw - 44px); }
+  /* Меню «Статус QR» прижато вправо, чтобы не вылезать за экран */
+  .filter[data-filter-dropdown="status"] .filter__menu { left: auto; right: 0; }
+  .filter__option { padding: 11px 12px; }
+}
+
+@media (max-width: 760px) {
+  /* Заголовки страниц настроек: «Назад» слева, заголовок по левому краю */
+  .account-head { text-align: left; }
+  .account-head__back { justify-content: flex-start; margin-bottom: 8px; }
+  .account-head__sub { font-size: 15px; }
+
+  /* 16px в полях — чтобы iOS Safari не увеличивал страницу при фокусе */
+  .field .field__control,
+  .search,
+  .chat-composer__field,
+  .auth-drawer__form .field__control { font-size: 16px; }
+  .app-header .logo { padding: 10px 0; }
+  .app-header--wide .avatar { width: 34px; height: 34px; }
+
+  /* Профиль: крупнее элементы смены фото */
+  .profile-avatar__cam { width: 32px; height: 32px; }
+  .profile-avatar__cam svg { width: 15px; height: 15px; }
+  .profile-avatar__hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    background: var(--bg-warm);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .profile-avatar__hint:hover { color: var(--ink); }
+  .profile-avatar__remove { min-height: 32px; padding: 6px 8px; font-size: 12.5px; }
+}
+
+@media (max-width: 620px) {
+  .app-main { padding: 26px 0 calc(48px + env(safe-area-inset-bottom, 0px)); }
+  .account-main { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .chats-layout .chat-window .chat-composer { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .page-head { align-items: flex-start; gap: 14px; margin-bottom: 22px; }
+  .page-head h1 { font-size: 32px; line-height: 1.12; }
+  .page-head--compact h1 { font-size: 32px; }
+  .page-head > .btn { width: 100%; height: 46px; justify-content: center; }
+  .page-head--compact { margin-bottom: 18px; }
+
+  /* Сводка 2×2 вместо длинной колонки */
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 4px 0; }
+  .stat { padding: 15px 18px; }
+  .stat + .stat::before { display: none; }
+  .stat + .stat { border-top: 0; }
+  .stat:nth-child(even) { border-left: 1px solid var(--line-2); }
+  .stat:nth-child(n + 3) { border-top: 1px solid var(--line-2); }
+  .stat__label { display: flex; align-items: center; min-height: 32px; font-size: 13px; line-height: 1.25; }
+  .stat__value { margin-top: 2px; font-size: 28px; }
+
+  /* Формы: больше места для полей */
+  .form-card { padding: 20px 16px; }
+  .form-card .btn--block { margin-top: 24px; }
+  .edit-form-card { padding: 20px 16px; }
+  .edit-form-card > .btn--dark { margin-top: 24px; }
+  .photo-drop { height: 120px; }
+  .add-grid { gap: 0; }
+
+  /* Профиль: компактнее отступы */
+  .profile-avatar { width: 78px; height: 78px; font-size: 30px; }
+  .profile-fields .btn { height: 44px; }
+  .settings-card--profile, .settings-card--right { padding: 18px 16px; }
+
+  /* Публичная страница вещи */
+  .item-card { padding: 26px 16px 28px; }
+  .item-card__title { font-size: 24px; }
+  .item-card__btn { margin-top: 32px; }
+  .trust-pill { margin-top: 24px; }
+  .item-steps { margin-top: 24px; }
+
+  /* Заказ/оплата */
+  .flow-head { padding-top: 14px; }
+  .flow-head h1 { font-size: 27px; }
+  .order-panel { gap: 12px; padding: 14px 14px 14px 16px; }
+  .order-panel .btn { height: 48px; }
+  .chat-head { padding: 14px; }
+  .chat-head__actions .btn { height: 42px; font-size: 14px; }
+  .chat-window .chat-body { padding: 14px; }
+  .chat-window .chat-composer { padding: 0 14px 14px; gap: 8px; }
+  .chat-window .chat-composer__field { height: 50px; padding: 0 18px; font-size: 15px; }
+  .chat-window .chat-composer__send { width: 50px; height: 50px; }
+}
+
+@media (max-width: 600px) {
+  /* Юридические страницы: всё оглавление видно без вложенного скролла */
+  .legal-nav { max-height: none; }
+}
+
+@media (max-width: 380px) {
+  .app-header__inner { gap: 8px; }
+  .app-nav { gap: 11px; }
+  .app-nav a { font-size: 13px; }
+  .app-header .logo__mark { width: 24px; height: 24px; }
+  .stats .stat { padding: 14px 14px; }
+  .stat__label { font-size: 12px; }
+  .stat__value { font-size: 26px; }
+  .table-row--item { padding: 14px 13px 12px; }
+  .table-actions a { font-size: 12px; padding: 0 4px; }
+  .item-view-photo__btn { padding: 0 8px; font-size: 11.5px; gap: 5px; }
+  .page-head h1 { font-size: 29px; }
+  .account-head h1 { font-size: 23px; }
 }
